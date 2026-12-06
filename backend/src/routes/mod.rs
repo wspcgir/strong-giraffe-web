@@ -1,5 +1,6 @@
 mod auth;
 mod delete_result;
+mod exercise_variations;
 mod exercises;
 mod locations;
 mod muscles;
@@ -16,6 +17,7 @@ pub fn build_router(state: AppState) -> Router {
         .nest("/locations", locations::router())
         .nest("/muscles", muscles::router())
         .nest("/exercises", exercises::router())
+        .nest("/exercise_variations", exercise_variations::item_router())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }

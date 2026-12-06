@@ -1,10 +1,12 @@
 mod exercise;
+mod exercise_variation;
 mod location;
 mod muscle;
 mod session;
 mod user;
 
 pub use exercise::{Exercise, NewExercise};
+pub use exercise_variation::{ExerciseVariation, NewExerciseVariation};
 pub use location::{Location, NewLocation};
 pub use muscle::{Muscle, NewMuscle};
 pub use session::{NewSession, Session};

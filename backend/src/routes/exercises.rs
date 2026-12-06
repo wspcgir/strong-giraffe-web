@@ -19,6 +19,7 @@ pub fn router() -> Router<AppState> {
         .route("/", get(list).post(create))
         .route("/:id", axum::routing::patch(update).delete(delete))
         .route("/:id/restore", axum::routing::post(restore))
+        .nest("/:id/variations", crate::routes::exercise_variations::nested_router())
 }
 
 #[derive(Serialize)]
