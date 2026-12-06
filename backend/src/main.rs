@@ -1,9 +1,13 @@
 mod admin;
 mod auth;
 mod db;
+mod error;
+mod extractors;
 mod models;
 mod routes;
 mod schema;
+mod sessions;
+mod state;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
@@ -111,7 +115,7 @@ fn main() -> Result<()> {
 }
 
 async fn serve(pool: db::DbPool) -> Result<()> {
-    let app = routes::build_router(pool);
+    let app = routes::build_router(state::AppState { pool });
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
     tracing::info!("listening on {}", listener.local_addr()?);
     axum::serve(listener, app).await?;
