@@ -1,4 +1,7 @@
 mod auth;
+mod delete_result;
+mod locations;
+mod muscles;
 
 use axum::{routing::get, Router};
 use tower_http::trace::TraceLayer;
@@ -9,6 +12,8 @@ pub fn build_router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health))
         .nest("/auth", auth::router())
+        .nest("/locations", locations::router())
+        .nest("/muscles", muscles::router())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }

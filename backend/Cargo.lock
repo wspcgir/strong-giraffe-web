@@ -1193,6 +1193,7 @@ dependencies = [
  "chrono",
  "clap",
  "diesel",
+ "r2d2",
  "rand_core",
  "serde",
  "serde_json",
