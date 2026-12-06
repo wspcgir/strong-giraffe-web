@@ -1,0 +1,7 @@
+# Diesel is used only for compile-time query checking (schema.rs codegen).
+# Migrations are managed by Sqitch — see ../migrations/ and
+# docs/design/0003-schema-migrations.md. Do not run `diesel migration *`
+# in this project.
+
+[print_schema]
+file = "src/schema.rs"
