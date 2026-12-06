@@ -1,0 +1,10 @@
+%syntax-version=1.0.0
+%project=strong-giraffe-web
+
+users 2026-12-06T18:00:00Z Jeff Dwyer <jeffreydwyer95@gmail.com> # account table, owns every other table's data
+sessions [users] 2026-12-06T18:00:01Z Jeff Dwyer <jeffreydwyer95@gmail.com> # server-side session tokens
+locations [users] 2026-12-06T18:00:02Z Jeff Dwyer <jeffreydwyer95@gmail.com> # physical places you train at
+muscles [users] 2026-12-06T18:00:03Z Jeff Dwyer <jeffreydwyer95@gmail.com> # muscle groups, weekly volume tracking
+exercises [muscles users] 2026-12-06T18:00:04Z Jeff Dwyer <jeffreydwyer95@gmail.com> # movements, tied to a muscle
+exercise_variations [exercises locations users] 2026-12-06T18:00:05Z Jeff Dwyer <jeffreydwyer95@gmail.com> # how an exercise was actually performed
+workout_sets [exercises exercise_variations users] 2026-12-06T18:00:06Z Jeff Dwyer <jeffreydwyer95@gmail.com> # logged sets
