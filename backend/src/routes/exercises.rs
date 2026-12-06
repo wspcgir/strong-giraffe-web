@@ -17,7 +17,7 @@ use crate::state::AppState;
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/", get(list).post(create))
-        .route("/:id", axum::routing::patch(update).delete(delete))
+        .route("/:id", get(get_one).patch(update).delete(delete))
         .route("/:id/restore", axum::routing::post(restore))
         .nest("/:id/variations", crate::routes::exercise_variations::nested_router())
 }
@@ -73,6 +73,19 @@ async fn list(
     };
     let rows: Vec<Exercise> = query.order(exercises::name.asc()).load(&mut conn)?;
     Ok(Json(rows.into_iter().map(Into::into).collect()))
+}
+
+async fn get_one(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> Result<Json<ExerciseResponse>, AppError> {
+    let mut conn = state.pool.get()?;
+    let row: Exercise = exercises::table
+        .filter(exercises::id.eq(id))
+        .filter(exercises::user_id.eq(user.id))
+        .first(&mut conn)?;
+    Ok(Json(row.into()))
 }
 
 #[derive(Deserialize)]
