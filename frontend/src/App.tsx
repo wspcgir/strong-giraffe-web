@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
 import { RequireAuth } from './auth/RequireAuth'
 import { ComingSoonPage } from './pages/ComingSoonPage'
+import { EditExercisePage } from './pages/EditExercisePage'
+import { ExercisesPage } from './pages/ExercisesPage'
 import { HomePage } from './pages/HomePage'
 import { LocationsPage } from './pages/LocationsPage'
 import { LoginPage } from './pages/LoginPage'
@@ -14,7 +16,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/locations" element={<LocationsPage />} />
         <Route path="/muscles" element={<MusclesPage />} />
-        <Route path="/exercises" element={<ComingSoonPage title="Exercises" />} />
+        <Route path="/exercises" element={<ExercisesPage />} />
+        <Route path="/exercises/:id" element={<EditExercisePage />} />
         <Route path="/sets" element={<ComingSoonPage title="Sets" />} />
       </Route>
     </Routes>

@@ -23,6 +23,21 @@ export interface MuscleWeeklyVolume {
   last_week: number
 }
 
+export interface Exercise {
+  id: string
+  muscle_id: string
+  name: string
+  archived_at: string | null
+}
+
+export interface ExerciseVariation {
+  id: string
+  name: string
+  location_id: string | null
+  location_name: string | null
+  archived_at: string | null
+}
+
 export interface DeleteResult {
   status: 'archived' | 'confirm_required' | 'deleted'
   message: string
