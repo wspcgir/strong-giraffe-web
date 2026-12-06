@@ -4,6 +4,7 @@ mod exercise_variations;
 mod exercises;
 mod locations;
 mod muscles;
+mod workout_sets;
 
 use axum::{routing::get, Router};
 use tower_http::trace::TraceLayer;
@@ -18,6 +19,7 @@ pub fn build_router(state: AppState) -> Router {
         .nest("/muscles", muscles::router())
         .nest("/exercises", exercises::router())
         .nest("/exercise_variations", exercise_variations::item_router())
+        .nest("/workout_sets", workout_sets::router())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }
