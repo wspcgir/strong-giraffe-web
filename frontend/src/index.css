@@ -284,3 +284,84 @@ select {
   cursor: pointer;
   text-decoration: underline;
 }
+
+.day-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.exercise-group {
+  margin: 0.75rem 0;
+}
+
+.exercise-name-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chevron {
+  font-size: 0.7rem;
+}
+
+.variation-name {
+  margin: 0.25rem 0;
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.pill {
+  border: none;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.lookback-panel {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+}
+
+.bar-chart-col {
+  flex: 0 0 10px;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar-chart-bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.bar-gap {
+  background: #000;
+}

@@ -1,15 +1,16 @@
 import { Route, Routes } from 'react-router-dom'
 import { RequireAuth } from './auth/RequireAuth'
-import { ComingSoonPage } from './pages/ComingSoonPage'
 import { EditExercisePage } from './pages/EditExercisePage'
 import { EditLocationPage } from './pages/EditLocationPage'
 import { EditMusclePage } from './pages/EditMusclePage'
+import { EditSetPage } from './pages/EditSetPage'
 import { EditVariationPage } from './pages/EditVariationPage'
 import { ExercisesPage } from './pages/ExercisesPage'
 import { HomePage } from './pages/HomePage'
 import { LocationsPage } from './pages/LocationsPage'
 import { LoginPage } from './pages/LoginPage'
 import { MusclesPage } from './pages/MusclesPage'
+import { SetsPage } from './pages/SetsPage'
 
 export default function App() {
   return (
@@ -24,7 +25,8 @@ export default function App() {
         <Route path="/exercises" element={<ExercisesPage />} />
         <Route path="/exercises/:id" element={<EditExercisePage />} />
         <Route path="/exercise_variations/:id" element={<EditVariationPage />} />
-        <Route path="/sets" element={<ComingSoonPage title="Sets" />} />
+        <Route path="/sets" element={<SetsPage />} />
+        <Route path="/sets/:id" element={<EditSetPage />} />
       </Route>
     </Routes>
   )
