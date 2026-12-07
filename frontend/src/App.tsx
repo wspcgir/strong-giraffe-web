@@ -4,6 +4,7 @@ import { ComingSoonPage } from './pages/ComingSoonPage'
 import { EditExercisePage } from './pages/EditExercisePage'
 import { EditLocationPage } from './pages/EditLocationPage'
 import { EditMusclePage } from './pages/EditMusclePage'
+import { EditVariationPage } from './pages/EditVariationPage'
 import { ExercisesPage } from './pages/ExercisesPage'
 import { HomePage } from './pages/HomePage'
 import { LocationsPage } from './pages/LocationsPage'
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/muscles/:id" element={<EditMusclePage />} />
         <Route path="/exercises" element={<ExercisesPage />} />
         <Route path="/exercises/:id" element={<EditExercisePage />} />
+        <Route path="/exercise_variations/:id" element={<EditVariationPage />} />
         <Route path="/sets" element={<ComingSoonPage title="Sets" />} />
       </Route>
     </Routes>
