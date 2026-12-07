@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { SelectionPicker } from '../components/SelectionPicker'
 import { api } from '../lib/api'
 import type { DeleteResult, Exercise, ExerciseVariation, Location, Muscle } from '../lib/types'
 
@@ -9,6 +10,7 @@ interface VariationDraft {
   id: string | null
   name: string
   location_id: string | null
+  location_name: string | null
 }
 
 /**
@@ -20,6 +22,10 @@ interface VariationDraft {
  * field on this page (the exercise's own name/muscle, and every
  * variation's name/location, including newly added ones) is staged
  * locally and committed together in one Save, not auto-saved per field.
+ * Muscle and each variation's Location are picked via the same
+ * SelectionPicker used everywhere else an entity is selected (Select
+ * Exercise/Variation/Location) — an in-component view-mode switch, not
+ * a route change, so picking one never loses the rest of this draft.
  * See docs/specs/0003-functional-requirements.md ("Edit Exercise").
  */
 export function EditExercisePage() {
@@ -28,11 +34,15 @@ export function EditExercisePage() {
   const navigate = useNavigate()
 
   const [loading, setLoading] = useState(true)
+  const [view, setView] = useState<'form' | 'selectMuscle'>('form')
+  const [selectingLocationFor, setSelectingLocationFor] = useState<string | null>(null)
+
   const [muscles, setMuscles] = useState<Muscle[]>([])
   const [locations, setLocations] = useState<Location[]>([])
   const [exerciseId, setExerciseId] = useState<string | null>(isNew ? null : routeId ?? null)
   const [name, setName] = useState('')
   const [muscleId, setMuscleId] = useState('')
+  const [muscleName, setMuscleName] = useState('')
   const [variations, setVariations] = useState<VariationDraft[]>([])
   const [saving, setSaving] = useState(false)
 
@@ -50,9 +60,13 @@ export function EditExercisePage() {
         ])
         setName(ex.name)
         setMuscleId(ex.muscle_id)
-        setVariations(vars.map((v) => ({ key: v.id, id: v.id, name: v.name, location_id: v.location_id })))
-      } else {
-        setMuscleId(mus[0]?.id ?? '')
+        setMuscleName(mus.find((m) => m.id === ex.muscle_id)?.name ?? '')
+        setVariations(
+          vars.map((v) => ({ key: v.id, id: v.id, name: v.name, location_id: v.location_id, location_name: v.location_name })),
+        )
+      } else if (mus.length > 0) {
+        setMuscleId(mus[0].id)
+        setMuscleName(mus[0].name)
       }
       setLoading(false)
     }
@@ -62,7 +76,7 @@ export function EditExercisePage() {
   function addVariationDraft() {
     setVariations((vs) => [
       ...vs,
-      { key: `draft-${Date.now()}-${Math.random()}`, id: null, name: 'New Variation', location_id: null },
+      { key: `draft-${Date.now()}-${Math.random()}`, id: null, name: 'New Variation', location_id: null, location_name: null },
     ])
   }
 
@@ -114,6 +128,41 @@ export function EditExercisePage() {
   if (loading) return <div className="page">Loading…</div>
   if (muscles.length === 0) return <Navigate to="/" replace />
 
+  if (view === 'selectMuscle') {
+    return (
+      <SelectionPicker
+        title="Select Muscle"
+        items={muscles}
+        displayName={(m) => m.name}
+        onSelect={(m) => {
+          setMuscleId(m.id)
+          setMuscleName(m.name)
+          setView('form')
+        }}
+        onEdit={(m) => navigate(`/muscles/${m.id}`)}
+        onCreateNew={() => navigate('/muscles/new')}
+        onCancel={() => setView('form')}
+      />
+    )
+  }
+
+  if (selectingLocationFor !== null) {
+    return (
+      <SelectionPicker
+        title="Select Location"
+        items={locations}
+        displayName={(loc) => loc.name}
+        onSelect={(loc) => {
+          updateVariation(selectingLocationFor, { location_id: loc.id, location_name: loc.name })
+          setSelectingLocationFor(null)
+        }}
+        onEdit={(loc) => navigate(`/locations/${loc.id}`)}
+        onCreateNew={() => navigate('/locations/new')}
+        onCancel={() => setSelectingLocationFor(null)}
+      />
+    )
+  }
+
   return (
     <div className="page">
       <h1>{isNew ? 'New Exercise' : 'Edit Exercise'}</h1>
@@ -124,13 +173,9 @@ export function EditExercisePage() {
         </label>
         <label>
           Muscle
-          <select value={muscleId} onChange={(e) => setMuscleId(e.target.value)}>
-            {muscles.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
+          <button type="button" className="selection-field" onClick={() => setView('selectMuscle')}>
+            {muscleName || 'Select…'}
+          </button>
         </label>
 
         {!isNew && (
@@ -144,17 +189,13 @@ export function EditExercisePage() {
                   onChange={(e) => updateVariation(v.key, { name: e.target.value })}
                   placeholder="Variation name"
                 />
-                <select
-                  value={v.location_id ?? ''}
-                  onChange={(e) => updateVariation(v.key, { location_id: e.target.value || null })}
+                <button
+                  type="button"
+                  className="selection-field"
+                  onClick={() => setSelectingLocationFor(v.key)}
                 >
-                  <option value="">No location</option>
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.id}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </select>
+                  {v.location_name ?? 'No Location'}
+                </button>
               </div>
             ))}
             <button type="button" onClick={addVariationDraft}>

@@ -169,6 +169,30 @@ visible today if you open Select Variation and notice the title still
 says "Exercise". The web version's title reflects whatever the screen
 actually shows.
 
+### Entity selection is always the picker pattern, never a bare dropdown
+
+*Native app did: a third thing, not covered above — wherever a set
+needs picking *for another record* rather than for itself (Exercise's
+own Muscle field, and each Variation's Location field, both inside Edit
+Exercise), it used `LargeDropDownMenu`: a modal with a search box and a
+scrollable list, select-only, no edit or create-new affordance. This is
+a real third widget, distinct from both `EditPageList` and
+`SelectionPage` — simpler than the picker pattern above, but still
+richer than a bare HTML `<select>`.*
+
+**Decided (superseding the above): every place that picks an existing
+entity uses the same picker pattern described above — alphabetic
+grouping, checkmark to select, pencil to edit, "+" to create — with no
+simpler-dropdown variant carried over.** This means Exercise's Muscle
+field and each Variation's Location field (both inside Edit Exercise)
+work the same way Select Exercise/Select Variation do: an in-component
+view-mode switch rendering the picker in place of the form, not a route
+change (so picking one never discards the rest of the draft being
+edited) and not a bare `<select>` either. One consistent interaction for
+"pick an existing X," full stop — the native app's native/legacy
+distinction between "this needs a rich modal" and "this needs a full
+picker" doesn't carry forward.
+
 ### Drawer = screen-specific actions, not global nav (unchanged)
 The hamburger icon in the bottom bar opens a side drawer, but its
 contents differ per screen (Home's drawer has Backup/Restore/CSV-export;
@@ -274,16 +298,17 @@ toggle.
 per-field) is resolved in favor of explicit save, everywhere on this
 page:
 - **Name** — text field. Staged locally; committed on "Done".
-- **Muscle** — dropdown of all muscles. Staged locally; committed on
-  "Done".
+- **Muscle** — the picker pattern (per "Entity selection is always the
+  picker pattern" above), not a bare dropdown. Staged locally; committed
+  on "Done".
 - **Variations** — only shown once the exercise itself has been saved at
   least once (see "Entity creation" above — a draft, unsaved exercise has
   no id to attach variations to). Once available, a list of cards, one
   per `ExerciseVariation` on this exercise, each with:
   - Name (text field) — staged locally, same as every other field on
     this page.
-  - Location (dropdown, nullable — "None" is a valid choice, archived
-    locations excluded) — staged locally.
+  - Location (the picker pattern, nullable — "None" is a valid choice,
+    archived locations excluded) — staged locally.
   - None of this is written until "Done" is tapped.
 - "Add Variation" (+ icon, top action row, only visible once the exercise
   is saved) → adds a new, locally-staged draft variation card (name
