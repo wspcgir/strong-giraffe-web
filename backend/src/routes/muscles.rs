@@ -20,7 +20,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/", get(list).post(create))
         .route("/weekly-volume", get(weekly_volume))
-        .route("/:id", axum::routing::patch(update).delete(delete))
+        .route("/:id", get(get_one).patch(update).delete(delete))
         .route("/:id/restore", axum::routing::post(restore))
 }
 
@@ -61,6 +61,19 @@ async fn list(
     };
     let rows: Vec<Muscle> = query.order(muscles::name.asc()).load(&mut conn)?;
     Ok(Json(rows.into_iter().map(Into::into).collect()))
+}
+
+async fn get_one(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> Result<Json<MuscleResponse>, AppError> {
+    let mut conn = state.pool.get()?;
+    let row: Muscle = muscles::table
+        .filter(muscles::id.eq(id))
+        .filter(muscles::user_id.eq(user.id))
+        .first(&mut conn)?;
+    Ok(Json(row.into()))
 }
 
 #[derive(Deserialize)]

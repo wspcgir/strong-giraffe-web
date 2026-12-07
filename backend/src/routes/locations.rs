@@ -16,7 +16,7 @@ use crate::state::AppState;
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/", get(list).post(create))
-        .route("/:id", axum::routing::patch(update).delete(delete))
+        .route("/:id", get(get_one).patch(update).delete(delete))
         .route("/:id/restore", axum::routing::post(restore))
 }
 
@@ -59,6 +59,19 @@ async fn list(
     };
     let rows: Vec<Location> = query.order(locations::name.asc()).load(&mut conn)?;
     Ok(Json(rows.into_iter().map(Into::into).collect()))
+}
+
+async fn get_one(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> Result<Json<LocationResponse>, AppError> {
+    let mut conn = state.pool.get()?;
+    let row: Location = locations::table
+        .filter(locations::id.eq(id))
+        .filter(locations::user_id.eq(user.id))
+        .first(&mut conn)?;
+    Ok(Json(row.into()))
 }
 
 #[derive(Deserialize)]

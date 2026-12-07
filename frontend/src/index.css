@@ -198,3 +198,59 @@ select {
   background: var(--bg);
   color: inherit;
 }
+
+.group-section {
+  margin-bottom: 1rem;
+}
+
+.group-letter {
+  font-size: 1rem;
+  color: var(--accent);
+  margin: 1rem 0 0.25rem;
+}
+
+.list-row-button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--border);
+}
+
+.picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: none;
+  padding: 0.35rem 0;
+}
+
+.picker-row-name {
+  flex: 1;
+}
+
+.archived-section {
+  margin-top: 1.5rem;
+}
+
+.intensity-grey {
+  background: #9ca3af;
+}
+.intensity-blue {
+  background: #3b82f6;
+}
+.intensity-green {
+  background: #22c55e;
+}
+.intensity-orange {
+  background: #f97316;
+}
+.intensity-red {
+  background: #ef4444;
+}

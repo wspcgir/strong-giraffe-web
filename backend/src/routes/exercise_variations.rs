@@ -25,7 +25,7 @@ pub fn nested_router() -> Router<AppState> {
 /// the parent exercise id repeated in the path.
 pub fn item_router() -> Router<AppState> {
     Router::new()
-        .route("/:id", axum::routing::patch(update).delete(delete))
+        .route("/:id", get(get_one).patch(update).delete(delete))
         .route("/:id/restore", axum::routing::post(restore))
 }
 
@@ -84,6 +84,15 @@ fn load_one(conn: &mut DbConn, id: Uuid, user_id: Uuid) -> Result<VariationRespo
         ))
         .first::<VariationRow>(conn)?;
     Ok(row.into())
+}
+
+async fn get_one(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> Result<Json<VariationResponse>, AppError> {
+    let mut conn = state.pool.get()?;
+    Ok(Json(load_one(&mut conn, id, user.id)?))
 }
 
 #[derive(Deserialize)]

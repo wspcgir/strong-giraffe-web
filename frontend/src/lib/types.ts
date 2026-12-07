@@ -42,3 +42,33 @@ export interface DeleteResult {
   status: 'archived' | 'confirm_required' | 'deleted'
   message: string
 }
+
+/** List/lookback shape — no comment, see docs/specs/0001-domain-model.md. */
+export interface SetSummary {
+  id: string
+  exercise_id: string
+  exercise_name: string
+  variation_id: string | null
+  variation_name: string | null
+  reps: number
+  weight: number
+  time: string
+  intensity: number
+}
+
+/** Single-set detail shape — adds comment. */
+export interface SetContent extends SetSummary {
+  comment: string
+}
+
+/** GET /workout_sets/latest response shape (plain, not joined). */
+export interface PlainSet {
+  id: string
+  exercise_id: string
+  variation_id: string | null
+  reps: number
+  weight: number
+  time: string
+  intensity: number
+  comment: string
+}
