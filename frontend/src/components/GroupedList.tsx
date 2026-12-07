@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { alphabeticGroups } from '../lib/alphabeticGroups'
 
 /**
@@ -72,6 +73,10 @@ export function GroupedList<T extends { id: string }>({
           )}
         </div>
       )}
+
+      <p>
+        <Link to="/">Back</Link>
+      </p>
     </div>
   )
 }

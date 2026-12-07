@@ -254,3 +254,13 @@ select {
 .intensity-red {
   background: #ef4444;
 }
+
+.muscle-card-button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
