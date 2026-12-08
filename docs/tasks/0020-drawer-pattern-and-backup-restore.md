@@ -1,6 +1,6 @@
 # Drawer Pattern Retrofit + Backup/Restore/CSV Export
 
-Status: in progress
+Status: complete
 Relates to: [0019-frontend-spec-correction.md](./0019-frontend-spec-correction.md)
 
 ## What prompted this
@@ -108,9 +108,29 @@ inferring from the functional-requirements prose alone:
     corrupt structure, and matches the project's established precedent
     of preserving authentic native quirks that don't affect correctness.
 
+## Verification
+
+Backend: live-tested through the dev proxy (not just unit-level) —
+backup/CSV round-trip, idempotent double-restore (no duplicate rows), a
+crafted backup referencing an unowned muscle_id silently dropped rather
+than inserted, invalid intensity rejecting the whole restore, and a
+comma-containing exercise name surviving the CSV round-trip correctly
+quoted. `cargo build`/`clippy` clean.
+
+Frontend: `tsc -b`, `oxlint`, and `vite build` all clean across every
+commit in this pass — same five pre-existing warnings throughout, no
+new ones introduced.
+
+**Not done this pass:** actual browser visual confirmation — no browser
+tool was available this session, same gap 0019 left open. Everything
+above was verified via the backend's HTTP API directly and static
+analysis of the frontend build; the Drawer's actual rendered appearance
+(sliding panel, bottom bar placement, hamburger visibility logic) has
+not been eyeballed in a real browser.
+
 ## Next
 
-Backend routes, then the `Drawer` component, then the per-screen
-retrofit — committing after each so the tree stays buildable throughout.
-Visual browser confirmation remains blocked (still no browser tool this
-session) — re-verify through the dev proxy as done in every prior pass.
+Visual browser confirmation of the new Drawer UI (and re-confirmation of
+every screen it touched) is the one remaining carryover from 0019,
+still blocked on tooling, not scope. Nothing else outstanding from
+either this doc or 0019's backlog.
