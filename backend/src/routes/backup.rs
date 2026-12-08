@@ -288,16 +288,26 @@ fn owned_ids(conn: &mut DbConn, user_id: Uuid, table_name: &str) -> Result<HashS
     Ok(rows.into_iter().collect())
 }
 
-/// Bulk-inserts a full snapshot, ignore-on-conflict by id (idempotent
-/// re-import), same as native `restoreFromBackup`. `user_id` is forced
-/// to the caller on every row regardless of what the file contains, and
-/// every foreign key is checked against what the caller actually owns
-/// (re-queried after each entity's insert, since a row may reference
-/// something inserted earlier in this same request) — a row whose parent
-/// doesn't resolve to an owned id is silently dropped rather than
-/// failing the whole restore, the same "ignore what doesn't fit" spirit
-/// as the conflict handling. The native single-user app has no
-/// equivalent check to make, since nothing else could own the data.
+/// Wipes every existing row the caller owns, then bulk-inserts the
+/// snapshot — **not** native `restoreFromBackup`'s behavior (that one
+/// only ever merges, ignore-on-conflict, never deletes anything first).
+/// Decided explicitly for the web port: a merge silently did nothing at
+/// all on an id collision with a *different* user's existing rows (ids
+/// are a backup's own fixed UUIDs, generated once by whatever client
+/// first created the record — colliding with another account is a real
+/// possibility here in a way it never was for the native single-user
+/// app), which is confusing and hard to diagnose. Wipe-then-restore
+/// makes Restore an unambiguous "this file is now my data" operation.
+/// `user_id` is forced to the caller on every inserted row regardless of
+/// what the file contains, and every foreign key is still checked
+/// against what the caller actually owns post-wipe (re-queried after
+/// each entity's insert, since a row may reference something inserted
+/// earlier in this same request) — a row whose parent doesn't resolve to
+/// an owned id is silently dropped. `on_conflict(id).do_nothing()` is
+/// kept as a last-resort safety net for the one case wiping doesn't
+/// cover: a row's id colliding with a *different* user's existing row
+/// (still possible, just rare — random UUIDs); such a row is silently
+/// skipped rather than erroring out the whole restore.
 async fn restore(
     State(state): State<AppState>,
     CurrentUser(user): CurrentUser,
@@ -314,6 +324,12 @@ async fn restore(
 
     let mut conn = state.pool.get()?;
     conn.transaction::<_, AppError, _>(|conn| {
+        diesel::delete(workout_sets::table.filter(workout_sets::user_id.eq(user.id))).execute(conn)?;
+        diesel::delete(exercise_variations::table.filter(exercise_variations::user_id.eq(user.id))).execute(conn)?;
+        diesel::delete(exercises::table.filter(exercises::user_id.eq(user.id))).execute(conn)?;
+        diesel::delete(muscles::table.filter(muscles::user_id.eq(user.id))).execute(conn)?;
+        diesel::delete(locations::table.filter(locations::user_id.eq(user.id))).execute(conn)?;
+
         let new_locations: Vec<InsertLocation> = body
             .locations
             .iter()

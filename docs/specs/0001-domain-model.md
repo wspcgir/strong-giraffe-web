@@ -196,8 +196,28 @@ depends on it, confirm when nothing does" in
 `Backup` = `{ locations, muscles, exercises, variations, sets }` (plain
 list-of-lists, no archived-exercise state, no equipment — equipment is
 **not** included in backup/restore today, carry that gap over as-is).
-Restore does bulk inserts with **ignore-on-conflict** (idempotent re-import
-by id).
+The wire format matches the native app's actual kotlinx.serialization
+output exactly, not a cleaner shape of the web port's own invention —
+ids and `Reps`/`Weight`/`Comment`-typed fields serialize as `{"value":
+...}`, not bare scalars (verified against a real native export, not
+inferred from the Kotlin `data class` shapes alone).
+
+**Decided (web port only, supersedes native): Restore wipes every
+existing row the caller owns, then bulk-inserts the file —
+ignore-on-conflict by id, same as native, but only as a last-resort
+safety net against an id collision with a *different* user's rows, not
+the primary merge strategy.** Native `restoreFromBackup` only ever
+merges (ignore-on-conflict, never deletes first), which is fine for a
+single-user app but produces a silently-confusing result in a
+multi-user one: a backup's ids are fixed at creation by whichever
+client first made the record, so restoring the same file into a
+*different* account than whatever last claimed those ids does nothing
+at all, no error — exactly what happened once in practice and prompted
+this decision. Wipe-then-restore makes Restore an unambiguous "this
+file is now my data" operation instead. Validation (intensity range,
+valid epoch-seconds time) happens before the wipe, in the same
+transaction as the wipe+insert, so a malformed file never touches
+existing data.
 
 ### CSV export (`createCSV`)
 Columns, in order:
