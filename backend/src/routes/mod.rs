@@ -1,4 +1,5 @@
 mod auth;
+mod backup;
 mod delete_result;
 mod exercise_variations;
 mod exercises;
@@ -18,7 +19,9 @@ pub fn build_router(state: AppState) -> Router {
         .nest("/muscles", muscles::router())
         .nest("/exercises", exercises::router())
         .nest("/exercise_variations", exercise_variations::item_router())
-        .nest("/workout_sets", workout_sets::router());
+        .nest("/workout_sets", workout_sets::router())
+        .nest("/backup", backup::router())
+        .nest("/export", backup::export_router());
 
     Router::new()
         .route("/health", get(health))
