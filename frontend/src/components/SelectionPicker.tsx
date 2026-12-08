@@ -1,13 +1,20 @@
 import { alphabeticGroups } from '../lib/alphabeticGroups'
+import { Drawer } from './Drawer'
 
 /**
  * The unified picker-mode pattern — Select Exercise, Select Variation
- * (inside Edit Set), Select Location (inside Edit Variation). Checkmark
- * = "use this one for the thing I'm editing"; pencil = "go edit this
- * record's own page, leaving what I was editing on the back stack" —
- * these stay distinct here, unlike GroupedList's standalone screens
- * where they collapse into one action. See
+ * (inside Edit Set), Select Location (inside Edit Variation/Edit
+ * Exercise). Checkmark = "use this one for the thing I'm editing";
+ * pencil = "go edit this record's own page, leaving what I was editing
+ * on the back stack" — these stay distinct here, unlike GroupedList's
+ * standalone screens where they collapse into one action. See
  * docs/specs/0003-functional-requirements.md "List screens".
+ *
+ * No drawer content: the native `SelectionPage`'s drawer only ever held
+ * a sort-order picker, and that turned out to be dead code in every real
+ * call site (always falls back to alphabetic) — see
+ * docs/tasks/0020-drawer-pattern-and-backup-restore.md. "+ Create new"
+ * is the bottom bar's action button, same slot as `GroupedList`.
  */
 interface SelectionPickerProps<T extends { id: string }> {
   title: string
@@ -31,12 +38,11 @@ export function SelectionPicker<T extends { id: string }>({
   const groups = alphabeticGroups(items, displayName)
 
   return (
-    <div className="page">
-      <div className="picker-header">
-        <h1>{title}</h1>
-        {onCancel && <button onClick={onCancel}>Cancel</button>}
-      </div>
-      <button onClick={onCreateNew}>+ Create new</button>
+    <Drawer
+      title={title}
+      topBarActions={onCancel && <button onClick={onCancel}>Cancel</button>}
+      actionButton={<button onClick={onCreateNew}>+ Create new</button>}
+    >
       {items.length === 0 ? (
         <p>There's nothing here yet.</p>
       ) : (
@@ -59,6 +65,6 @@ export function SelectionPicker<T extends { id: string }>({
           </div>
         ))
       )}
-    </div>
+    </Drawer>
   )
 }

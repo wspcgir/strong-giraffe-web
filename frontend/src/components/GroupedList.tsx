@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { alphabeticGroups } from '../lib/alphabeticGroups'
+import { Drawer } from './Drawer'
 
 /**
  * The unified standalone-list pattern — Locations, Exercises (Muscles
@@ -7,7 +8,11 @@ import { alphabeticGroups } from '../lib/alphabeticGroups'
  * "List screens"). Alphabetic-grouped rows; since there's no parent flow
  * to hand a selection back to, Select and Edit collapse into one action
  * (tap the row, go to its edit screen) — unlike SelectionPicker, which
- * keeps them distinct for picker contexts.
+ * keeps them distinct for picker contexts. The archived-filter toggle
+ * lives in the drawer (a new web-port decision — neither native list
+ * this maps to, `EditPageList`, has a drawer at all; see
+ * docs/tasks/0020-drawer-pattern-and-backup-restore.md), "+ Create new"
+ * is the bottom bar's action button.
  */
 interface GroupedListProps<T extends { id: string }> {
   title: string
@@ -34,9 +39,29 @@ export function GroupedList<T extends { id: string }>({
   const groups = alphabeticGroups(items, displayName)
 
   return (
-    <div className="page">
-      <h1>{title}</h1>
-      <button onClick={onCreateNew}>+ Create new</button>
+    <Drawer
+      title={title}
+      actionButton={<button onClick={onCreateNew}>+ Create new</button>}
+      drawerContent={
+        archived && (
+          <div className="archived-section">
+            <button onClick={archived.onToggle}>
+              {archived.showing ? 'Hide' : 'Show'} archived ({archived.items.length})
+            </button>
+            {archived.showing && (
+              <ul>
+                {archived.items.map((item) => (
+                  <li key={item.id} className="inline-form">
+                    {displayName(item)}
+                    <button onClick={() => archived.onRestore(item)}>Restore</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      }
+    >
       {items.length === 0 ? (
         <p>There's nothing here yet.</p>
       ) : (
@@ -56,27 +81,9 @@ export function GroupedList<T extends { id: string }>({
         ))
       )}
 
-      {archived && (
-        <div className="archived-section">
-          <button onClick={archived.onToggle}>
-            {archived.showing ? 'Hide' : 'Show'} archived ({archived.items.length})
-          </button>
-          {archived.showing && (
-            <ul>
-              {archived.items.map((item) => (
-                <li key={item.id} className="inline-form">
-                  {displayName(item)}
-                  <button onClick={() => archived.onRestore(item)}>Restore</button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
       <p>
         <Link to="/">Back</Link>
       </p>
-    </div>
+    </Drawer>
   )
 }
