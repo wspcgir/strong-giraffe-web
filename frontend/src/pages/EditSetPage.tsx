@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Drawer } from '../components/Drawer'
 import { SelectionPicker } from '../components/SelectionPicker'
 import { api } from '../lib/api'
 import { seriesFromPreviousSets } from '../lib/barChart'
@@ -211,11 +212,25 @@ export function EditSetPage() {
   }
 
   return (
-    <div className="page">
-      <h1>{locked ? 'View Set' : 'Edit Set'}</h1>
+    <Drawer
+      title={locked ? 'View Set' : 'Edit Set'}
+      actionButton={
+        <button form="edit-set-form" type="submit" disabled={saving}>
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      }
+      drawerContent={
+        <>
+          <label>
+            <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} /> Locked
+          </label>
+          {!isNew && <button onClick={handleDelete}>Delete</button>}
+        </>
+      }
+    >
       <p>{displayTime && formatDateTime(displayTime)}</p>
 
-      <form onSubmit={handleSave}>
+      <form id="edit-set-form" onSubmit={handleSave}>
         <label>
           Exercise
           <button
@@ -273,18 +288,7 @@ export function EditSetPage() {
           Comment
           <textarea value={comment} disabled={locked} onChange={(e) => setComment(e.target.value)} />
         </label>
-
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </button>
       </form>
-
-      <div className="inline-form">
-        <label>
-          <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} /> Locked
-        </label>
-        {!isNew && <button onClick={handleDelete}>Delete</button>}
-      </div>
 
       <section className="lookback-panel">
         <h2>Previous Sets</h2>
@@ -330,6 +334,6 @@ export function EditSetPage() {
           Back
         </button>
       </p>
-    </div>
+    </Drawer>
   )
 }

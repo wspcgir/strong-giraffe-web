@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Drawer } from '../components/Drawer'
 import { SelectionPicker } from '../components/SelectionPicker'
 import { api } from '../lib/api'
 import type { DeleteResult, ExerciseVariation, Location } from '../lib/types'
@@ -89,9 +90,16 @@ export function EditVariationPage() {
   }
 
   return (
-    <div className="page">
-      <h1>{isNew ? 'New Variation' : 'Edit Variation'}</h1>
-      <form onSubmit={handleSave}>
+    <Drawer
+      title={isNew ? 'New Variation' : 'Edit Variation'}
+      actionButton={
+        <button form="edit-variation-form" type="submit" disabled={saving}>
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      }
+      drawerContent={!isNew && <button onClick={handleDelete}>Delete</button>}
+    >
+      <form id="edit-variation-form" onSubmit={handleSave}>
         <label>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
@@ -102,16 +110,12 @@ export function EditVariationPage() {
             {locationName ?? 'No Location'}
           </button>
         </label>
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </button>
       </form>
-      {!isNew && <button onClick={handleDelete}>Delete</button>}
       <p>
         <button className="link-button" onClick={() => navigate(-1)}>
           Back
         </button>
       </p>
-    </div>
+    </Drawer>
   )
 }

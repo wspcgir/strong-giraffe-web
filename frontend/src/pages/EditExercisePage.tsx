@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Drawer } from '../components/Drawer'
 import { SelectionPicker } from '../components/SelectionPicker'
 import { api } from '../lib/api'
 import type { DeleteResult, Exercise, ExerciseVariation, Location, Muscle } from '../lib/types'
@@ -164,9 +165,16 @@ export function EditExercisePage() {
   }
 
   return (
-    <div className="page">
-      <h1>{isNew ? 'New Exercise' : 'Edit Exercise'}</h1>
-      <form onSubmit={handleSave}>
+    <Drawer
+      title={isNew ? 'New Exercise' : 'Edit Exercise'}
+      actionButton={
+        <button form="edit-exercise-form" type="submit" disabled={saving}>
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      }
+      drawerContent={!isNew && <button onClick={handleDelete}>Delete</button>}
+    >
+      <form id="edit-exercise-form" onSubmit={handleSave}>
         <label>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
@@ -203,17 +211,11 @@ export function EditExercisePage() {
             </button>
           </fieldset>
         )}
-
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </button>
       </form>
-
-      {!isNew && <button onClick={handleDelete}>Delete</button>}
 
       <p>
         <Link to="/exercises">Back</Link>
       </p>
-    </div>
+    </Drawer>
   )
 }

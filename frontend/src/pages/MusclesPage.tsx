@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Drawer } from '../components/Drawer'
 import { api } from '../lib/api'
 import { nowWithLocalOffset } from '../lib/time'
 import { overloadColor, overloadPercent } from '../lib/muscleVolume'
@@ -11,7 +12,8 @@ import type { Muscle, MuscleWeeklyVolume } from '../lib/types'
  * not an incidental extra. See docs/specs/0003-functional-requirements.md
  * "Muscles list". Still navigates to a separate Edit Muscle screen on
  * click, same as every other entity — only the list's own rendering is
- * bespoke.
+ * bespoke. The archived-filter toggle lives in its own drawer, same as
+ * the unified pattern's, per that doc's "List screens" exceptions.
  */
 export function MusclesPage() {
   const navigate = useNavigate()
@@ -43,10 +45,29 @@ export function MusclesPage() {
   if (loading) return <div className="page">Loading…</div>
 
   return (
-    <div className="page">
-      <h1>Muscles</h1>
-      <button onClick={() => navigate('/muscles/new')}>+ Create new</button>
-
+    <Drawer
+      title="Muscles"
+      actionButton={<button onClick={() => navigate('/muscles/new')}>+ Create new</button>}
+      drawerContent={
+        <div className="archived-section">
+          <button onClick={() => setShowArchived((s) => !s)}>
+            {showArchived ? 'Hide' : 'Show'} archived ({archived.length})
+          </button>
+          {showArchived && (
+            <ul>
+              {archived.map((m) => (
+                <li key={m.id}>
+                  <span className="inline-form">
+                    {m.name}
+                    <button onClick={() => handleRestore(m.id)}>Restore</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      }
+    >
       {volumes.length === 0 ? (
         <p>There's nothing here yet.</p>
       ) : (
@@ -73,27 +94,9 @@ export function MusclesPage() {
         </ul>
       )}
 
-      <div className="archived-section">
-        <button onClick={() => setShowArchived((s) => !s)}>
-          {showArchived ? 'Hide' : 'Show'} archived ({archived.length})
-        </button>
-        {showArchived && (
-          <ul>
-            {archived.map((m) => (
-              <li key={m.id}>
-                <span className="inline-form">
-                  {m.name}
-                  <button onClick={() => handleRestore(m.id)}>Restore</button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
       <p>
         <Link to="/">Back</Link>
       </p>
-    </div>
+    </Drawer>
   )
 }

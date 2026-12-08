@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Drawer } from '../components/Drawer'
 import { api } from '../lib/api'
 import type { DeleteResult, Location } from '../lib/types'
 
@@ -48,21 +49,24 @@ export function EditLocationPage() {
   if (loading) return <div className="page">Loading…</div>
 
   return (
-    <div className="page">
-      <h1>{isNew ? 'New Location' : 'Edit Location'}</h1>
-      <form onSubmit={handleSave}>
+    <Drawer
+      title={isNew ? 'New Location' : 'Edit Location'}
+      actionButton={
+        <button form="edit-location-form" type="submit" disabled={saving}>
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      }
+      drawerContent={!isNew && <button onClick={handleDelete}>Delete</button>}
+    >
+      <form id="edit-location-form" onSubmit={handleSave}>
         <label>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
         </label>
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </button>
       </form>
-      {!isNew && <button onClick={handleDelete}>Delete</button>}
       <p>
         <Link to="/locations">Back</Link>
       </p>
-    </div>
+    </Drawer>
   )
 }

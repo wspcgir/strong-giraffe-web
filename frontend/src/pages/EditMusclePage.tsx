@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Drawer } from '../components/Drawer'
 import { api } from '../lib/api'
 import type { DeleteResult, Muscle } from '../lib/types'
 
@@ -48,21 +49,24 @@ export function EditMusclePage() {
   if (loading) return <div className="page">Loading…</div>
 
   return (
-    <div className="page">
-      <h1>{isNew ? 'New Muscle' : 'Edit Muscle'}</h1>
-      <form onSubmit={handleSave}>
+    <Drawer
+      title={isNew ? 'New Muscle' : 'Edit Muscle'}
+      actionButton={
+        <button form="edit-muscle-form" type="submit" disabled={saving}>
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      }
+      drawerContent={!isNew && <button onClick={handleDelete}>Delete</button>}
+    >
+      <form id="edit-muscle-form" onSubmit={handleSave}>
         <label>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
         </label>
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </button>
       </form>
-      {!isNew && <button onClick={handleDelete}>Delete</button>}
       <p>
         <Link to="/muscles">Back</Link>
       </p>
-    </div>
+    </Drawer>
   )
 }
