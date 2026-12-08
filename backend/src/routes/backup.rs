@@ -27,48 +27,98 @@ pub fn export_router() -> Router<AppState> {
     Router::new().route("/csv", get(export_csv))
 }
 
+/// The wire format mirrors the *actual* native JSON exactly, verified
+/// against a real export from the native app (not inferred from the
+/// Kotlin `data class` shapes alone, which would have been wrong): every
+/// id and every `Reps`/`Weight`/`Comment`-typed field is a plain Kotlin
+/// `data class` wrapper, and kotlinx.serialization serializes those as
+/// `{"value": ...}`, not as a bare scalar — only `Time` and `Intensity`
+/// have custom serializers that flatten to a raw scalar (epoch seconds,
+/// plain int). Field names also follow the native model's own property
+/// names (`muscle`, `exercise`, `location`, `variation`), not this API's
+/// usual `_id` suffix. Matching this exactly (both directions — export
+/// produces it, restore accepts it) is what makes a real backup taken
+/// out of the native Android app actually importable here, which is the
+/// whole point of the feature. See
+/// docs/tasks/0020-drawer-pattern-and-backup-restore.md.
+///
 /// No `archived_at` on any entity — mirrors the native gap documented in
 /// docs/specs/0001-domain-model.md ("no archived-exercise state"):
 /// restoring a backup always comes back active, generalized here from
-/// just Exercise to every archivable entity. No `equipment` either,
-/// same documented gap.
+/// just Exercise to every archivable entity. `location`/`equipment` on
+/// a set are the legacy dormant fields documented in that same doc —
+/// accepted (so a real native export deserializes at all) but ignored
+/// on restore and always written back out as `null` on export, since
+/// this schema has no columns for them.
+#[derive(Serialize, Deserialize, Clone, Copy)]
+struct IdVal {
+    value: Uuid,
+}
+
+impl From<Uuid> for IdVal {
+    fn from(value: Uuid) -> Self {
+        IdVal { value }
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+struct IntVal {
+    value: i32,
+}
+
+#[derive(Serialize, Deserialize)]
+struct FloatVal {
+    value: f32,
+}
+
+#[derive(Serialize, Deserialize)]
+struct StringVal {
+    value: String,
+}
+
 #[derive(Serialize, Deserialize)]
 struct BackupLocation {
-    id: Uuid,
+    id: IdVal,
     name: String,
 }
 
 #[derive(Serialize, Deserialize)]
 struct BackupMuscle {
-    id: Uuid,
+    id: IdVal,
     name: String,
 }
 
 #[derive(Serialize, Deserialize)]
 struct BackupExercise {
-    id: Uuid,
+    id: IdVal,
     name: String,
-    muscle_id: Uuid,
+    muscle: IdVal,
 }
 
 #[derive(Serialize, Deserialize)]
 struct BackupVariation {
-    id: Uuid,
+    id: IdVal,
     name: String,
-    exercise_id: Uuid,
-    location_id: Option<Uuid>,
+    exercise: IdVal,
+    location: Option<IdVal>,
 }
 
 #[derive(Serialize, Deserialize)]
 struct BackupSet {
-    id: Uuid,
-    exercise_id: Uuid,
-    variation_id: Option<Uuid>,
-    reps: i32,
-    weight: f32,
-    time: DateTime<Utc>,
+    id: IdVal,
+    exercise: IdVal,
+    #[serde(default)]
+    location: Option<IdVal>,
+    #[serde(default)]
+    equipment: Option<IdVal>,
+    variation: Option<IdVal>,
+    reps: IntVal,
+    weight: FloatVal,
+    /// Epoch seconds, matching `Time`'s custom serializer natively —
+    /// not an RFC3339 string like the rest of this API.
+    time: i64,
     intensity: i16,
-    comment: String,
+    comment: StringVal,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -88,7 +138,7 @@ async fn create_backup(State(state): State<AppState>, CurrentUser(user): Current
         .select((locations::id, locations::name))
         .load::<(Uuid, String)>(&mut conn)?
         .into_iter()
-        .map(|(id, name)| BackupLocation { id, name })
+        .map(|(id, name)| BackupLocation { id: id.into(), name })
         .collect();
 
     let muscles: Vec<BackupMuscle> = muscles::table
@@ -96,7 +146,7 @@ async fn create_backup(State(state): State<AppState>, CurrentUser(user): Current
         .select((muscles::id, muscles::name))
         .load::<(Uuid, String)>(&mut conn)?
         .into_iter()
-        .map(|(id, name)| BackupMuscle { id, name })
+        .map(|(id, name)| BackupMuscle { id: id.into(), name })
         .collect();
 
     let exercises: Vec<BackupExercise> = exercises::table
@@ -104,7 +154,11 @@ async fn create_backup(State(state): State<AppState>, CurrentUser(user): Current
         .select((exercises::id, exercises::name, exercises::muscle_id))
         .load::<(Uuid, String, Uuid)>(&mut conn)?
         .into_iter()
-        .map(|(id, name, muscle_id)| BackupExercise { id, name, muscle_id })
+        .map(|(id, name, muscle_id)| BackupExercise {
+            id: id.into(),
+            name,
+            muscle: muscle_id.into(),
+        })
         .collect();
 
     let variations: Vec<BackupVariation> = exercise_variations::table
@@ -118,10 +172,10 @@ async fn create_backup(State(state): State<AppState>, CurrentUser(user): Current
         .load::<(Uuid, String, Uuid, Option<Uuid>)>(&mut conn)?
         .into_iter()
         .map(|(id, name, exercise_id, location_id)| BackupVariation {
-            id,
+            id: id.into(),
             name,
-            exercise_id,
-            location_id,
+            exercise: exercise_id.into(),
+            location: location_id.map(Into::into),
         })
         .collect();
 
@@ -140,14 +194,16 @@ async fn create_backup(State(state): State<AppState>, CurrentUser(user): Current
         .load::<(Uuid, Uuid, Option<Uuid>, i32, f32, DateTime<Utc>, i16, String)>(&mut conn)?
         .into_iter()
         .map(|(id, exercise_id, variation_id, reps, weight, time, intensity, comment)| BackupSet {
-            id,
-            exercise_id,
-            variation_id,
-            reps,
-            weight,
-            time,
+            id: id.into(),
+            exercise: exercise_id.into(),
+            location: None,
+            equipment: None,
+            variation: variation_id.map(Into::into),
+            reps: IntVal { value: reps },
+            weight: FloatVal { value: weight },
+            time: time.timestamp(),
             intensity,
-            comment,
+            comment: StringVal { value: comment },
         })
         .collect();
 
@@ -251,6 +307,9 @@ async fn restore(
         if !(0..=4).contains(&s.intensity) {
             return Err(AppError::BadRequest("intensity must be between 0 and 4".to_string()));
         }
+        if DateTime::from_timestamp(s.time, 0).is_none() {
+            return Err(AppError::BadRequest("set time is not a valid epoch-seconds value".to_string()));
+        }
     }
 
     let mut conn = state.pool.get()?;
@@ -259,7 +318,7 @@ async fn restore(
             .locations
             .iter()
             .map(|l| InsertLocation {
-                id: l.id,
+                id: l.id.value,
                 user_id: user.id,
                 name: l.name.clone(),
             })
@@ -274,7 +333,7 @@ async fn restore(
             .muscles
             .iter()
             .map(|m| InsertMuscle {
-                id: m.id,
+                id: m.id.value,
                 user_id: user.id,
                 name: m.name.clone(),
             })
@@ -289,11 +348,11 @@ async fn restore(
         let new_exercises: Vec<InsertExercise> = body
             .exercises
             .iter()
-            .filter(|e| owned_muscles.contains(&e.muscle_id))
+            .filter(|e| owned_muscles.contains(&e.muscle.value))
             .map(|e| InsertExercise {
-                id: e.id,
+                id: e.id.value,
                 user_id: user.id,
-                muscle_id: e.muscle_id,
+                muscle_id: e.muscle.value,
                 name: e.name.clone(),
             })
             .collect();
@@ -308,13 +367,13 @@ async fn restore(
         let new_variations: Vec<InsertVariation> = body
             .variations
             .iter()
-            .filter(|v| owned_exercises.contains(&v.exercise_id))
-            .filter(|v| v.location_id.is_none_or(|id| owned_locations.contains(&id)))
+            .filter(|v| owned_exercises.contains(&v.exercise.value))
+            .filter(|v| v.location.is_none_or(|id| owned_locations.contains(&id.value)))
             .map(|v| InsertVariation {
-                id: v.id,
+                id: v.id.value,
                 user_id: user.id,
-                exercise_id: v.exercise_id,
-                location_id: v.location_id,
+                exercise_id: v.exercise.value,
+                location_id: v.location.map(|l| l.value),
                 name: v.name.clone(),
             })
             .collect();
@@ -328,18 +387,18 @@ async fn restore(
         let new_sets: Vec<InsertSet> = body
             .sets
             .iter()
-            .filter(|s| owned_exercises.contains(&s.exercise_id))
-            .filter(|s| s.variation_id.is_none_or(|id| owned_variations.contains(&id)))
+            .filter(|s| owned_exercises.contains(&s.exercise.value))
+            .filter(|s| s.variation.is_none_or(|v| owned_variations.contains(&v.value)))
             .map(|s| InsertSet {
-                id: s.id,
+                id: s.id.value,
                 user_id: user.id,
-                exercise_id: s.exercise_id,
-                variation_id: s.variation_id,
-                reps: s.reps,
-                weight: s.weight,
-                time: s.time,
+                exercise_id: s.exercise.value,
+                variation_id: s.variation.map(|v| v.value),
+                reps: s.reps.value,
+                weight: s.weight.value,
+                time: DateTime::from_timestamp(s.time, 0).expect("validated above"),
                 intensity: s.intensity,
-                comment: s.comment.clone(),
+                comment: s.comment.value.clone(),
             })
             .collect();
         diesel::insert_into(workout_sets::table)
