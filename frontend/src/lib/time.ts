@@ -19,3 +19,16 @@ export function nowWithLocalOffset(date: Date = new Date()): string {
     `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}${offset}`
   )
 }
+
+/**
+ * `yyyy-MM-dd_HH-mm-ss` in local time — the filename timestamp format
+ * the native app uses for Backup/Restore/Export CSV, see
+ * docs/specs/0003-functional-requirements.md "Home".
+ */
+export function localTimestampForFilename(date: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `_${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`
+  )
+}

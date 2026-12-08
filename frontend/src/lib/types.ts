@@ -38,6 +38,24 @@ export interface ExerciseVariation {
   archived_at: string | null
 }
 
+/** GET/POST /backup shape — see docs/specs/0001-domain-model.md "Backup / restore". */
+export interface Backup {
+  locations: { id: string; name: string }[]
+  muscles: { id: string; name: string }[]
+  exercises: { id: string; name: string; muscle_id: string }[]
+  variations: { id: string; name: string; exercise_id: string; location_id: string | null }[]
+  sets: {
+    id: string
+    exercise_id: string
+    variation_id: string | null
+    reps: number
+    weight: number
+    time: string
+    intensity: number
+    comment: string
+  }[]
+}
+
 export interface DeleteResult {
   status: 'archived' | 'confirm_required' | 'deleted'
   message: string
