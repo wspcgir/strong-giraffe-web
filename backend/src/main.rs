@@ -116,7 +116,9 @@ fn main() -> Result<()> {
 
 async fn serve(pool: db::DbPool) -> Result<()> {
     let app = routes::build_router(state::AppState { pool });
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
+    let host = std::env::var("STRONG_GIRAFFE_WEB_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
+    let port = std::env::var("STRONG_GIRAFFE_WEB_PORT").unwrap_or_else(|_| "3000".to_string());
+    let listener = tokio::net::TcpListener::bind(format!("{host}:{port}")).await?;
     tracing::info!("listening on {}", listener.local_addr()?);
     axum::serve(listener, app).await?;
     Ok(())
