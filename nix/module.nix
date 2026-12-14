@@ -68,6 +68,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    environment.systemPackages = [ cfg.package ];
+
     systemd.services.strong-giraffe-web = {
       description = "Strong Giraffe web backend";
       after = [ "network.target" ];
