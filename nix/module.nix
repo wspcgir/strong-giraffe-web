@@ -65,6 +65,17 @@ in
         user it runs as.
       '';
     };
+
+    migrations = lib.mkOption {
+      type = lib.types.path;
+      default = ../migrations;
+      description = ''
+        Path to the Sqitch migrations directory. This service only ever
+        runs `sqitch verify` against it before starting — see
+        docs/tasks/0022-migration-data-layer.md: deploying schema
+        changes is the data layer's job, not this module's.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -77,6 +88,13 @@ in
 
       serviceConfig = {
         LoadCredential = "database-url:${cfg.databaseUrlFile}";
+        ExecStartPre = pkgs.writeShellScript "strong-giraffe-web-verify-schema" ''
+          set -euo pipefail
+          database_url="$(<"$CREDENTIALS_DIRECTORY/database-url")"
+          target="db:pg://''${database_url#*://}"
+          cd ${cfg.migrations}
+          exec ${lib.getExe' pkgs.sqitchPg "sqitch"} verify "$target"
+        '';
         ExecStart = pkgs.writeShellScript "strong-giraffe-web-start" ''
           set -euo pipefail
           export DATABASE_URL="$(<"$CREDENTIALS_DIRECTORY/database-url")"
