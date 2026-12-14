@@ -88,6 +88,10 @@ in
       # sqitch's pg engine shells out to `psql` to run verify scripts —
       # it isn't a pure DBI client.
       path = [ pkgs.postgresql ];
+      # Sqitch's Perl DateTime::TimeZone dependency needs this — the
+      # container has no time.timeZone set, so there's no
+      # /etc/localtime to detect from.
+      environment.TZ = "UTC";
 
       serviceConfig = {
         LoadCredential = "database-url:${cfg.databaseUrlFile}";
