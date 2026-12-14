@@ -16,10 +16,16 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
-          default = pkgs.callPackage ./nix/package.nix { };
+          backend = pkgs.callPackage ./nix/package.nix { };
+          frontend = pkgs.callPackage ./nix/frontend.nix { };
+          default = self.packages.${system}.backend;
         });
 
-      nixosModules.strong-giraffe-web = ./nix/module.nix;
+      nixosModules.strong-giraffe-web = { pkgs, lib, ... }: {
+        imports = [ ./nix/module.nix ];
+        config.services.strong-giraffe-web.package =
+          lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.backend;
+      };
 
       devShells = forAllSystems (system:
         let
