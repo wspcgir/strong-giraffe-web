@@ -85,6 +85,9 @@ in
       description = "Strong Giraffe web backend";
       after = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
+      # sqitch's pg engine shells out to `psql` to run verify scripts —
+      # it isn't a pure DBI client.
+      path = [ pkgs.postgresql ];
 
       serviceConfig = {
         LoadCredential = "database-url:${cfg.databaseUrlFile}";
