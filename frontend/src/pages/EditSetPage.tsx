@@ -3,13 +3,18 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Drawer } from '../components/Drawer'
 import { SelectionPicker } from '../components/SelectionPicker'
 import { api } from '../lib/api'
-import { seriesFromPreviousSets } from '../lib/barChart'
+import { DEFAULT_MAX_BARS, seriesFromPreviousSets } from '../lib/barChart'
 import { formatDateHeading, formatDateTime, groupSetsByDayThenExercise } from '../lib/grouping'
 import { intensityColorClass, intensityLabel } from '../lib/intensity'
 import { nowWithLocalOffset } from '../lib/time'
 import type { DeleteResult, Exercise, ExerciseVariation, PlainSet, SetContent, SetSummary } from '../lib/types'
 
 type View = 'form' | 'selectExercise' | 'selectVariation'
+
+// Target column width (bar + gap) used to size the previous-sets chart
+// to its container — see the `chartBarCapacity` effect below.
+const CHART_COL_PX = 12
+const CHART_YAXIS_RESERVED_PX = 28
 
 /**
  * Handles both /sets/new (create-on-save: nothing written until Save,
@@ -33,8 +38,8 @@ export function EditSetPage() {
   const [exerciseName, setExerciseName] = useState('')
   const [variationId, setVariationId] = useState<string | null>(null)
   const [variationName, setVariationName] = useState<string | null>(null)
-  const [reps, setReps] = useState(10)
-  const [weight, setWeight] = useState(0)
+  const [reps, setReps] = useState<number | ''>(10)
+  const [weight, setWeight] = useState<number | ''>(0)
   const [intensity, setIntensity] = useState(2)
   const [comment, setComment] = useState('')
   const [displayTime, setDisplayTime] = useState('')
@@ -45,6 +50,8 @@ export function EditSetPage() {
   const [previousSets, setPreviousSets] = useState<SetSummary[]>([])
   const [byVolume, setByVolume] = useState(false)
   const [saving, setSaving] = useState(false)
+  const chartContainerRef = useRef<HTMLDivElement>(null)
+  const [chartBarCapacity, setChartBarCapacity] = useState(DEFAULT_MAX_BARS)
 
   useEffect(() => {
     api.get<Exercise[]>('/exercises').then(setExercises)
@@ -97,6 +104,12 @@ export function EditSetPage() {
   }, [exerciseId])
 
   useEffect(() => {
+    if (!variationId) return
+    const found = variations.find((v) => v.id === variationId)
+    if (found) setVariationName(found.location_name ? `${found.name} (${found.location_name})` : found.name)
+  }, [variations, variationId])
+
+  useEffect(() => {
     if (!exerciseId || !timeRef.current) return
     const params = new URLSearchParams({ exercise_id: exerciseId, before: timeRef.current, limit: '100' })
     if (variationId) params.set('variation_id', variationId)
@@ -105,6 +118,17 @@ export function EditSetPage() {
     // it's fixed once at load, only exerciseId/variationId should refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exerciseId, variationId, loading])
+
+  useEffect(() => {
+    const el = chartContainerRef.current
+    if (!el) return
+    const observer = new ResizeObserver(([entry]) => {
+      const available = entry.contentRect.width - CHART_YAXIS_RESERVED_PX
+      setChartBarCapacity(Math.max(6, Math.floor(available / CHART_COL_PX)))
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   function selectExercise(ex: Exercise) {
     setExerciseId(ex.id)
@@ -128,8 +152,8 @@ export function EditSetPage() {
         await api.post('/workout_sets', {
           exercise_id: exerciseId,
           variation_id: variationId,
-          reps,
-          weight,
+          reps: reps === '' ? 0 : reps,
+          weight: weight === '' ? 0 : weight,
           time: timeRef.current,
           intensity,
           comment,
@@ -138,8 +162,8 @@ export function EditSetPage() {
         await api.patch(`/workout_sets/${routeId}`, {
           exercise_id: exerciseId,
           variation_id: variationId,
-          reps,
-          weight,
+          reps: reps === '' ? 0 : reps,
+          weight: weight === '' ? 0 : weight,
           intensity,
           comment,
         })
@@ -168,8 +192,8 @@ export function EditSetPage() {
       await api.patch(`/workout_sets/${routeId}`, {
         exercise_id: exerciseId,
         variation_id: variationId,
-        reps,
-        weight,
+        reps: reps === '' ? 0 : reps,
+        weight: weight === '' ? 0 : weight,
         intensity,
         comment,
       })
@@ -177,8 +201,15 @@ export function EditSetPage() {
     navigate(`/sets/${setId}?locked=true`)
   }
 
-  const series = useMemo(() => seriesFromPreviousSets(previousSets, byVolume), [previousSets, byVolume])
+  const series = useMemo(
+    () => seriesFromPreviousSets(previousSets, byVolume, chartBarCapacity),
+    [previousSets, byVolume, chartBarCapacity],
+  )
   const maxHeight = Math.max(1, ...series.map((s) => s.height))
+  const xLabels = useMemo(
+    () => series.map((bar, i) => (i > 0 && series[i - 1].label === bar.label ? '' : bar.label)),
+    [series],
+  )
   const dayGroups = useMemo(() => groupSetsByDayThenExercise(previousSets), [previousSets])
 
   if (loading) return <div className="page">Loading…</div>
@@ -221,7 +252,7 @@ export function EditSetPage() {
       }
       drawerContent={
         <>
-          <label>
+          <label className="checkbox-label">
             <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} /> Locked
           </label>
           {!isNew && <button onClick={handleDelete}>Delete</button>}
@@ -259,7 +290,7 @@ export function EditSetPage() {
             type="number"
             value={reps}
             disabled={locked}
-            onChange={(e) => setReps(Number(e.target.value))}
+            onChange={(e) => setReps(e.target.value === '' ? '' : Number(e.target.value))}
           />
         </label>
         <label>
@@ -269,13 +300,14 @@ export function EditSetPage() {
             step="0.5"
             value={weight}
             disabled={locked}
-            onChange={(e) => setWeight(Number(e.target.value))}
+            onChange={(e) => setWeight(e.target.value === '' ? '' : Number(e.target.value))}
           />
         </label>
         <label>
           Intensity: {intensityLabel(intensity)}
           <input
             type="range"
+            className={`intensity-slider ${intensityColorClass(intensity)}`}
             min={0}
             max={4}
             step={1}
@@ -292,22 +324,34 @@ export function EditSetPage() {
 
       <section className="lookback-panel">
         <h2>Previous Sets</h2>
-        <label>
+        <label className="checkbox-label">
           <input type="checkbox" checked={byVolume} onChange={(e) => setByVolume(e.target.checked)} /> By volume
         </label>
 
-        {series.length > 0 && (
-          <div className="bar-chart">
-            {series.map((bar, i) => (
-              <div key={i} className="bar-chart-col" title={bar.label}>
-                <div
-                  className={`bar-chart-bar ${bar.colorClass}`}
-                  style={{ height: `${(bar.height / maxHeight) * 100}%` }}
-                />
+        <div className="bar-chart-container" ref={chartContainerRef}>
+          {series.length > 0 && (
+            <div className="bar-chart-wrapper">
+              <div className="bar-chart-yaxis">
+                <span>{Math.round(maxHeight)}</span>
+                <span>{Math.round(maxHeight / 2)}</span>
+                <span>0</span>
               </div>
-            ))}
-          </div>
-        )}
+              <div className="bar-chart">
+                {series.map((bar, i) => (
+                  <div key={i} className="bar-chart-col" title={`${bar.label}: ${bar.height}`}>
+                    <div className="bar-chart-track">
+                      <div
+                        className={`bar-chart-bar ${bar.colorClass}`}
+                        style={{ height: `${(bar.height / maxHeight) * 100}%` }}
+                      />
+                    </div>
+                    <span className="bar-chart-date">{xLabels[i]}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         {dayGroups.map((day) => (
           <div key={day.dateKey} className="day-card">
