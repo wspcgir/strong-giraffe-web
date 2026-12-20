@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
+import { Drawer } from '../components/Drawer'
 import { TrainingCalendar } from '../components/TrainingCalendar'
 import { formatDateHeading, groupSetsByDayThenExercise } from '../lib/grouping'
 import { intensityColorClass } from '../lib/intensity'
@@ -49,10 +50,7 @@ export function SetsPage() {
   }
 
   return (
-    <div className="page">
-      <h1>Sets</h1>
-      <button onClick={() => navigate('/sets/new')}>+ New Set</button>
-
+    <Drawer title="Sets" actionButton={<button onClick={() => navigate('/sets/new')}>+ New Set</button>}>
       <TrainingCalendar sets={sets} />
 
       {days.length === 0 ? (
@@ -98,6 +96,6 @@ export function SetsPage() {
           Back
         </button>
       </p>
-    </div>
+    </Drawer>
   )
 }

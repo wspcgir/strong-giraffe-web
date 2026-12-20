@@ -14,15 +14,18 @@ interface DrawerProps {
    * dead code (see docs/tasks/0020-drawer-pattern-and-backup-restore.md).
    */
   drawerContent?: ReactNode
-  /** Right-aligned bottom-bar slot — the native app's FAB (e.g. "+ Create new", "Save"). */
+  /** Floating bottom-right button — the native app's FAB (e.g. "+ Create new", "Save"). */
   actionButton?: ReactNode
   children: ReactNode
 }
 
 /**
  * React equivalent of the native app's `ModalDrawerScaffold`: a title
- * bar, a bottom bar with a hamburger (opens the drawer) and a right-
- * aligned action button, and the sliding drawer panel itself.
+ * bar, a floating action button pinned to the bottom-right corner, a
+ * floating hamburger (opens the drawer) pinned to the bottom-left, and
+ * the sliding drawer panel itself. Floating rather than a full-width bar
+ * so on wide viewports both sit beside the centered content column
+ * instead of under it.
  */
 export function Drawer({ title, topBarActions, drawerContent, actionButton, children }: DrawerProps) {
   const [open, setOpen] = useState(false)
@@ -46,15 +49,15 @@ export function Drawer({ title, topBarActions, drawerContent, actionButton, chil
         {children}
       </div>
 
-      <div className="app-bottombar">
-        {drawerContent && (
+      {drawerContent && (
+        <div className="fab-slot fab-slot-left">
           <button className="hamburger-button" aria-label="Menu" onClick={() => setOpen(true)}>
             ☰
           </button>
-        )}
-        <span className="bottombar-spacer" />
-        {actionButton}
-      </div>
+        </div>
+      )}
+
+      {actionButton && <div className="fab-slot fab-slot-right">{actionButton}</div>}
 
       {open && drawerContent && (
         <div className="drawer-backdrop" onClick={() => setOpen(false)}>
