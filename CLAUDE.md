@@ -22,6 +22,14 @@ When starting substantial new work (anything spanning multiple sessions or
 requiring a multi-step plan), add a new numbered doc to `docs/tasks/`
 rather than only keeping the plan in conversation.
 
+## Dependencies
+
+Dependencies (Rust toolchain, Node, Postgres/sqitch/diesel-cli, etc.) are
+provided by the Nix flake's dev shell, not ambient on `PATH`. Run
+commands that need them through `nix develop --command <cmd>` (e.g. `nix
+develop --command bash -c "cd frontend && npx tsc --noEmit"`) rather than
+invoking `npm`/`npx`/`cargo` directly.
+
 ## Committing work
 
 When executing a plan from `docs/tasks/` that is broken into incremental
