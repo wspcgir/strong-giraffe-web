@@ -409,6 +409,20 @@ exercise+variation, each pill reading "`reps` | `weight`" and colored by
 that set's intensity (same 5-color mapping as muscle-overload, but keyed
 to Intensity directly: Grey/Blue/Green/Orange/Red for
 NoActivation/Easy/Normal/EarlyFailure/Pain).
+
+**Web-only addition — per-day muscle breakdown:** above the exercise
+rows, each date card also lists every muscle worked that day with its
+non-grey (non-NoActivation) set count, split by intensity color and
+always ordered Red, then Orange, then Green, then Blue — e.g.
+"Chest: 10 = 4 + 6" (4 Early Failure sets, 6 Easy sets; Pain and Normal
+were both zero that day for Chest, so they're omitted rather than shown
+as "+ 0"). Grey sets never count toward the total; a muscle worked only
+with grey sets that day doesn't get a line at all, rather than showing
+"Muscle: 0 =" with nothing to add. Each count is colored to match its
+intensity (same mapping as the pills); the muscle name itself is colored
+red if any of that day's sets for it were Pain, otherwise the default
+text color.
+
 **Actions:**
 - Tap "+" → opens a draft new-Set editor, unlocked. The draft is
   pre-filled from the most recent other set (exercise, variation, reps,

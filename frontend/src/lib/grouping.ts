@@ -1,4 +1,4 @@
-import type { INTENSITY_COLORS } from './intensity'
+import { INTENSITY_COLORS } from './intensity'
 import type { SetSummary } from './types'
 
 type IntensityColor = (typeof INTENSITY_COLORS)[number]
@@ -64,6 +64,71 @@ export function trainingDayColors(sets: SetSummary[]): Map<string, IntensityColo
 
 function exerciseVariationKey(s: SetSummary): string {
   return s.exercise_id + (s.variation_id ?? '')
+}
+
+type NonGreyColor = Exclude<IntensityColor, 'grey'>
+const BREAKDOWN_COLOR_ORDER: NonGreyColor[] = ['red', 'orange', 'green', 'blue']
+
+export interface MuscleBreakdownPart {
+  color: NonGreyColor
+  count: number
+}
+
+export interface MuscleBreakdown {
+  muscleId: string
+  muscleName: string
+  total: number
+  parts: MuscleBreakdownPart[]
+  hasRed: boolean
+  /** The total count's color — the same red/orange/green/blue/grey rules as the training calendar, applied to this muscle's sets for the day. */
+  color: IntensityColor
+}
+
+/**
+ * Per-muscle count of a day's non-grey (non-"No Activation") sets, split
+ * out by intensity color — e.g. "Chest: 10 (4,6)" (4 Early Failure, 6
+ * Easy). Grey sets don't count toward the total at all, and a muscle
+ * worked only with grey sets that day is omitted entirely rather than
+ * shown as a zero.
+ */
+export function muscleBreakdownForDay(
+  daySets: SetSummary[],
+  exerciseMuscleId: Map<string, string>,
+  muscleNames: Map<string, string>,
+): MuscleBreakdown[] {
+  const setsByMuscle = new Map<string, SetSummary[]>()
+  for (const s of daySets) {
+    const muscleId = exerciseMuscleId.get(s.exercise_id)
+    if (!muscleId) continue
+    const muscleSets = setsByMuscle.get(muscleId)
+    if (muscleSets) {
+      muscleSets.push(s)
+    } else {
+      setsByMuscle.set(muscleId, [s])
+    }
+  }
+
+  return [...setsByMuscle.entries()]
+    .map(([muscleId, muscleSets]) => {
+      const counts: Record<NonGreyColor, number> = { red: 0, orange: 0, green: 0, blue: 0 }
+      for (const s of muscleSets) {
+        const color = INTENSITY_COLORS[s.intensity]
+        if (color && color !== 'grey') counts[color]++
+      }
+      return {
+        muscleId,
+        muscleName: muscleNames.get(muscleId) ?? 'Unknown',
+        total: BREAKDOWN_COLOR_ORDER.reduce((sum, color) => sum + counts[color], 0),
+        parts: BREAKDOWN_COLOR_ORDER.filter((color) => counts[color] > 0).map((color) => ({
+          color,
+          count: counts[color],
+        })),
+        hasRed: counts.red > 0,
+        color: dayIntensityColor(muscleSets),
+      }
+    })
+    .filter((m) => m.total > 0)
+    .sort((a, b) => a.muscleName.localeCompare(b.muscleName))
 }
 
 export interface DayGroup {

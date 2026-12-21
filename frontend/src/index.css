@@ -271,6 +271,48 @@ select {
   background: #ef4444;
 }
 
+.text-blue {
+  color: #3b82f6;
+}
+.text-green {
+  color: #22c55e;
+}
+.text-orange {
+  color: #f97316;
+}
+.text-red {
+  color: #ef4444;
+}
+
+.day-card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.day-card-exercises {
+  flex: 1;
+  min-width: 0;
+}
+
+.muscle-breakdown {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 0.4rem;
+  row-gap: 0.15rem;
+  font-size: 0.9rem;
+}
+
+.muscle-breakdown-name {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.muscle-breakdown-value {
+  white-space: nowrap;
+}
+
 .intensity-slider {
   width: 100%;
   background: none;
