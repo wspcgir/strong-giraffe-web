@@ -360,8 +360,85 @@ select {
   cursor: pointer;
 }
 
-.training-calendar {
+
+/*
+ * The Sets screen's two tabs. Below the 900px breakpoint (see .fab-bar
+ * above), exactly one of these is ever visible, swiped between (dots
+ * live in the bottom bar, not here — see .fab-bar-center); at or above
+ * it, both are always visible — History as the normal page content,
+ * Overview floated beside the centered .page column, same positioning
+ * trick as the floating FABs — so there's no paging to indicate at all.
+ */
+.sets-pager {
   margin: 1rem 0 1.5rem;
+}
+
+.sets-pager-page {
+  display: none;
+  touch-action: pan-y;
+}
+
+.sets-pager-page.sets-pager-active {
+  display: block;
+}
+
+@media (min-width: 901px) {
+  .sets-pager-history {
+    display: block;
+  }
+
+  .sets-pager-overview {
+    display: block;
+    position: fixed;
+    /*
+     * Lines up with the top of the first day-card in the History
+     * column: .page's own top padding (2rem) + the title's rendered
+     * height (1.75rem * 1.5 line-height) + its margin-bottom (1rem) +
+     * .sets-pager's own margin-top (1rem). A static approximation, not
+     * measured live — expect drift if any of those change.
+     */
+    top: 6.625rem;
+    /* half of .page's 640px max-width, plus a gap, out past its right edge */
+    left: calc(50% + 320px + 1.5rem);
+    width: 280px;
+    max-height: calc(100vh - 6.625rem - 1.5rem);
+    overflow-y: auto;
+  }
+}
+
+.pager-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.pager-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+}
+
+.pager-dot-filled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.muscle-week-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.muscle-week-item {
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .training-calendar-weekdays,
@@ -549,6 +626,19 @@ select {
   pointer-events: auto;
 }
 
+/*
+ * Only meaningful below the same 900px breakpoint as the bar's own
+ * docking below — above it, the Sets screen isn't paged at all (see
+ * .sets-pager-overview), so there's nothing for dots to indicate.
+ */
+.fab-bar-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  pointer-events: auto;
+}
+
 .fab-slot button {
   border: none;
   border-radius: 999px;
@@ -587,6 +677,10 @@ select {
 
   .fab-slot button {
     box-shadow: none;
+  }
+
+  .fab-bar-center {
+    display: block;
   }
 }
 

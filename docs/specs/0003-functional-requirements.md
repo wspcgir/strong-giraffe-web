@@ -395,10 +395,45 @@ already used explicit save natively).
 distinct day-grouped design, not the alphabetic-grouped one. This is the
 screen at `/` — see "Home" above for the web-only merge.
 **Reachability:** always reachable (it's the landing page), but its
-content — the training calendar, the day-grouped history, and the
-"+ New Set" action button — is replaced with a prompt to create a Muscle
-or Exercise first when ≥1 Muscle and ≥1 Exercise don't both exist yet;
-see "Required prerequisites" above.
+content — the Overview/History pager and the "+ New Set" action button —
+is replaced with a prompt to create a Muscle or Exercise first when ≥1
+Muscle and ≥1 Exercise don't both exist yet; see "Required prerequisites"
+above.
+
+**Web-only addition — the whole screen is a two-tab pager below 901px,
+side-by-side at or above it:** not just the calendar — the entire body
+of the screen is one of two tabs, **History** (default/first) and
+**Overview**. Below a 901px viewport width, exactly one tab is visible
+at a time — swipe left/right, or tap a page-indicator dot, to switch
+(the dots sit centered in the bottom bar, not inline in the scrolling
+content, so they're always on screen regardless of which tab is active
+or how far it's scrolled — see `bottomBarCenter` on
+`components/Drawer.tsx`). Each tab's height is independent — nothing
+forces them to match — so, in particular, the muscle list on the
+Overview tab is free to take up as much space as it needs. At or above
+901px (the same breakpoint the floating action buttons use, per
+"Drawer = screen-specific actions, not global nav" above — there's
+enough room beside the centered content column for both at that width),
+paging is disabled entirely: History is simply the page's normal
+content and Overview floats as a fixed panel to its right, same
+positioning trick as the floating FABs; the page-indicator dots are
+hidden, since there's nothing to page between.
+- **Overview tab:** the training calendar (5-week grid, see
+  `components/TrainingCalendar.tsx`) followed by every (non-archived)
+  Muscle in a `repeat(auto-fill, minmax(140px, 1fr))` grid — however many
+  columns fit the available width (2 on a narrow phone, more on a wider
+  one) rather than a fixed column count — each cell reading
+  "`MuscleName` `this_week`/`last_week`" — e.g. "Calves 4/10" (4
+  qualifying sets this calendar week so far, 10 in the completed week
+  before it). Same `this_week`/`last_week` figures, and the same
+  Normal/Early-Failure-only "qualifying" rule, as the Muscles list's
+  weekly-overload bars (`GET /muscles/weekly-volume`). Not split by
+  intensity color or day — just those two weekly totals per muscle,
+  alphabetical by muscle name.
+- **History tab:** the day-grouped set history described under
+  "Displayed" below — unchanged from before this screen became a pager,
+  just on its own tab instead of always showing beneath the calendar.
+
 **Displayed:** every logged set, grouped by calendar date (newest first),
 then within each date grouped by exercise+variation. Each date is a card
 headed by its formatted date; under it, one row per exercise+variation
@@ -410,18 +445,22 @@ that set's intensity (same 5-color mapping as muscle-overload, but keyed
 to Intensity directly: Grey/Blue/Green/Orange/Red for
 NoActivation/Easy/Normal/EarlyFailure/Pain).
 
-**Web-only addition — per-day muscle breakdown:** above the exercise
-rows, each date card also lists every muscle worked that day with its
-non-grey (non-NoActivation) set count, split by intensity color and
-always ordered Red, then Orange, then Green, then Blue — e.g.
-"Chest: 10 = 4 + 6" (4 Early Failure sets, 6 Easy sets; Pain and Normal
-were both zero that day for Chest, so they're omitted rather than shown
-as "+ 0"). Grey sets never count toward the total; a muscle worked only
-with grey sets that day doesn't get a line at all, rather than showing
-"Muscle: 0 =" with nothing to add. Each count is colored to match its
-intensity (same mapping as the pills); the muscle name itself is colored
-red if any of that day's sets for it were Pain, otherwise the default
-text color.
+**Web-only addition — per-day muscle breakdown:** to the right of the
+exercise rows (its own column, not stacked above them), each date card
+also lists every muscle worked that day with its non-grey
+(non-NoActivation) set count, colored by the same red/orange/green/blue/
+grey rule as the training calendar below (applied to that muscle's sets
+for the day) and, when more than one intensity color contributed,
+followed by a parenthetical comma-separated breakdown in Red, Orange,
+Green, Blue order — e.g. "Chest: 10 (4,6)" (4 Early Failure sets, 6 Easy
+sets; Pain and Normal were both zero that day for Chest, so they're
+omitted). A muscle with only one color that day shows just the colored
+total with no parenthetical, e.g. "Calves: 1". Grey sets never count
+toward the total; a muscle worked only with grey sets that day doesn't
+get a line at all, rather than showing "Muscle: 0". Rows align on the
+colon across the column. The muscle name itself (separately from the
+total's color) is colored red if any of that day's sets for it were
+Pain, otherwise the default text color.
 
 **Actions:**
 - Tap "+" → opens a draft new-Set editor, unlocked. The draft is

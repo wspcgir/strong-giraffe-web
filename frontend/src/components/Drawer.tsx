@@ -20,6 +20,8 @@ interface DrawerProps {
   secondaryActionButton?: ReactNode
   /** Floating bottom-right button — the native app's FAB (e.g. "+ Create new", "Save"). */
   actionButton?: ReactNode
+  /** Centered in the bottom bar — e.g. a swipeable view's page-indicator dots, always on screen regardless of scroll. */
+  bottomBarCenter?: ReactNode
   children: ReactNode
 }
 
@@ -32,7 +34,14 @@ interface DrawerProps {
  * breakpoint, where the corners would overlap the content column, they
  * dock into a solid bottom bar instead — see index.css.
  */
-export function Drawer({ title, drawerContent, secondaryActionButton, actionButton, children }: DrawerProps) {
+export function Drawer({
+  title,
+  drawerContent,
+  secondaryActionButton,
+  actionButton,
+  bottomBarCenter,
+  children,
+}: DrawerProps) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -53,7 +62,7 @@ export function Drawer({ title, drawerContent, secondaryActionButton, actionButt
         {children}
       </div>
 
-      {(drawerContent || secondaryActionButton || actionButton) && (
+      {(drawerContent || secondaryActionButton || actionButton || bottomBarCenter) && (
         <div className="fab-bar">
           <div className="fab-slot">
             {drawerContent ? (
@@ -64,6 +73,7 @@ export function Drawer({ title, drawerContent, secondaryActionButton, actionButt
               secondaryActionButton
             )}
           </div>
+          {bottomBarCenter && <div className="fab-bar-center">{bottomBarCenter}</div>}
           <div className="fab-slot">{actionButton}</div>
         </div>
       )}

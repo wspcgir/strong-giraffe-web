@@ -1,15 +1,18 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
 import { Drawer } from '../components/Drawer'
+import { MuscleWeekSummary } from '../components/MuscleWeekSummary'
 import { SelectionPicker } from '../components/SelectionPicker'
 import { TrainingCalendar } from '../components/TrainingCalendar'
 import { downloadFile } from '../lib/download'
 import { formatDateHeading, groupSetsByDayThenExercise, muscleBreakdownForDay } from '../lib/grouping'
 import { intensityColorClass } from '../lib/intensity'
-import { localTimestampForFilename } from '../lib/time'
-import type { Backup, Exercise, Location, Muscle, SetSummary, UserSettings } from '../lib/types'
+import { localTimestampForFilename, nowWithLocalOffset } from '../lib/time'
+import type { Backup, Exercise, Location, Muscle, MuscleWeeklyVolume, SetSummary, UserSettings } from '../lib/types'
+
+const SWIPE_THRESHOLD_PX = 50
 
 /**
  * Home merged into Sets — this is now the top-level landing page (route
@@ -27,12 +30,15 @@ export function SetsPage() {
   const [muscles, setMuscles] = useState<Muscle[]>([])
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [locations, setLocations] = useState<Location[]>([])
+  const [muscleVolumes, setMuscleVolumes] = useState<MuscleWeeklyVolume[]>([])
   const [settings, setSettings] = useState<UserSettings | null>(null)
   const [view, setView] = useState<'main' | 'selectDefaultLocation'>('main')
+  const [tab, setTab] = useState<'history' | 'overview'>('history')
   const [openVariations, setOpenVariations] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<{ text: string; isError: boolean } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const swipeStartX = useRef<number | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -41,12 +47,14 @@ export function SetsPage() {
       api.get<Exercise[]>('/exercises'),
       api.get<Location[]>('/locations'),
       api.get<UserSettings>('/settings'),
-    ]).then(([s, mus, ex, locs, settingsRes]) => {
+      api.get<MuscleWeeklyVolume[]>(`/muscles/weekly-volume?now=${encodeURIComponent(nowWithLocalOffset())}`),
+    ]).then(([s, mus, ex, locs, settingsRes, vols]) => {
       setSets(s)
       setMuscles(mus)
       setExercises(ex)
       setLocations(locs)
       setSettings(settingsRes)
+      setMuscleVolumes(vols)
       setLoading(false)
     })
   }, [])
@@ -121,6 +129,18 @@ export function SetsPage() {
     })
   }
 
+  function onPagerTouchStart(e: TouchEvent) {
+    swipeStartX.current = e.touches[0].clientX
+  }
+
+  function onPagerTouchEnd(e: TouchEvent) {
+    if (swipeStartX.current === null) return
+    const deltaX = e.changedTouches[0].clientX - swipeStartX.current
+    swipeStartX.current = null
+    if (deltaX > SWIPE_THRESHOLD_PX) setTab('history')
+    else if (deltaX < -SWIPE_THRESHOLD_PX) setTab('overview')
+  }
+
   if (view === 'selectDefaultLocation') {
     return (
       <SelectionPicker
@@ -139,6 +159,22 @@ export function SetsPage() {
     <Drawer
       title="Strong Giraffe"
       actionButton={canShowSetsContent && <button onClick={() => navigate('/sets/new')}>+ New Set</button>}
+      bottomBarCenter={
+        canShowSetsContent && (
+          <div className="pager-dots">
+            <button
+              className={`pager-dot${tab === 'history' ? ' pager-dot-filled' : ''}`}
+              onClick={() => setTab('history')}
+              aria-label="History"
+            />
+            <button
+              className={`pager-dot${tab === 'overview' ? ' pager-dot-filled' : ''}`}
+              onClick={() => setTab('overview')}
+              aria-label="Overview"
+            />
+          </div>
+        )
+      }
       drawerContent={
         <>
           <p>Signed in as {user?.email}</p>
@@ -189,83 +225,91 @@ export function SetsPage() {
       ) : !canShowSetsContent ? (
         <p>Create an Exercise to start logging sets.</p>
       ) : (
-        <>
-          <TrainingCalendar sets={sets} />
-
-          {days.length === 0 ? (
-            <p>There's nothing here yet.</p>
-          ) : (
-            days.map((day) => {
-              const daySets = day.groups.flat()
-              const breakdown = muscleBreakdownForDay(daySets, exerciseMuscleId, muscleNames)
-              return (
-                <div key={day.dateKey} className="day-card">
-                  <h2>{formatDateHeading(day.date)}</h2>
-                  <div className="day-card-body">
-                    <div className="day-card-exercises">
-                      {day.groups.map((group) => {
-                        const first = group[0]
-                        const groupKey = `${day.dateKey}:${first.exercise_id}:${first.variation_id ?? ''}`
-                        const isOpen = openVariations.has(groupKey)
-                        return (
-                          <div key={groupKey} className="exercise-group">
-                            <button
-                              className="exercise-name-toggle"
-                              onClick={() => first.variation_name && toggleVariation(groupKey)}
-                            >
-                              {first.exercise_name}
-                              {first.variation_name && <span className="chevron">{isOpen ? '▲' : '▼'}</span>}
-                            </button>
-                            {isOpen && first.variation_name && (
-                              <p className="variation-name">{first.variation_name}</p>
-                            )}
-                            <div className="pill-row">
-                              {group.map((s) => (
-                                <button
-                                  key={s.id}
-                                  className={`pill ${intensityColorClass(s.intensity)}`}
-                                  onClick={() => navigate(`/sets/${s.id}`)}
-                                >
-                                  {s.reps} | {s.weight}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                    {breakdown.length > 0 && (
-                      <div className="muscle-breakdown">
-                        {breakdown.map((m) => (
-                          <Fragment key={m.muscleId}>
-                            <span className={`muscle-breakdown-name${m.hasRed ? ' text-red' : ''}`}>
-                              {m.muscleName}:
-                            </span>
-                            <span className="muscle-breakdown-value">
-                              <span className={m.color === 'grey' ? undefined : `text-${m.color}`}>{m.total}</span>
-                              {m.parts.length > 1 && (
-                                <>
-                                  {' ('}
-                                  {m.parts.map((p, i) => (
-                                    <span key={p.color}>
-                                      {i > 0 && ','}
-                                      <span className={`text-${p.color}`}>{p.count}</span>
-                                    </span>
-                                  ))}
-                                  )
-                                </>
+        <div className="sets-pager" onTouchStart={onPagerTouchStart} onTouchEnd={onPagerTouchEnd}>
+          <div className={`sets-pager-page sets-pager-history${tab === 'history' ? ' sets-pager-active' : ''}`}>
+            {days.length === 0 ? (
+              <p>There's nothing here yet.</p>
+            ) : (
+              days.map((day) => {
+                const daySets = day.groups.flat()
+                const breakdown = muscleBreakdownForDay(daySets, exerciseMuscleId, muscleNames)
+                return (
+                  <div key={day.dateKey} className="day-card">
+                    <h2>{formatDateHeading(day.date)}</h2>
+                    <div className="day-card-body">
+                      <div className="day-card-exercises">
+                        {day.groups.map((group) => {
+                          const first = group[0]
+                          const groupKey = `${day.dateKey}:${first.exercise_id}:${first.variation_id ?? ''}`
+                          const isOpen = openVariations.has(groupKey)
+                          return (
+                            <div key={groupKey} className="exercise-group">
+                              <button
+                                className="exercise-name-toggle"
+                                onClick={() => first.variation_name && toggleVariation(groupKey)}
+                              >
+                                {first.exercise_name}
+                                {first.variation_name && (
+                                  <span className="chevron">{isOpen ? '▲' : '▼'}</span>
+                                )}
+                              </button>
+                              {isOpen && first.variation_name && (
+                                <p className="variation-name">{first.variation_name}</p>
                               )}
-                            </span>
-                          </Fragment>
-                        ))}
+                              <div className="pill-row">
+                                {group.map((s) => (
+                                  <button
+                                    key={s.id}
+                                    className={`pill ${intensityColorClass(s.intensity)}`}
+                                    onClick={() => navigate(`/sets/${s.id}`)}
+                                  >
+                                    {s.reps} | {s.weight}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )
+                        })}
                       </div>
-                    )}
+                      {breakdown.length > 0 && (
+                        <div className="muscle-breakdown">
+                          {breakdown.map((m) => (
+                            <Fragment key={m.muscleId}>
+                              <span className={`muscle-breakdown-name${m.hasRed ? ' text-red' : ''}`}>
+                                {m.muscleName}:
+                              </span>
+                              <span className="muscle-breakdown-value">
+                                <span className={m.color === 'grey' ? undefined : `text-${m.color}`}>
+                                  {m.total}
+                                </span>
+                                {m.parts.length > 1 && (
+                                  <>
+                                    {' ('}
+                                    {m.parts.map((p, i) => (
+                                      <span key={p.color}>
+                                        {i > 0 && ','}
+                                        <span className={`text-${p.color}`}>{p.count}</span>
+                                      </span>
+                                    ))}
+                                    )
+                                  </>
+                                )}
+                              </span>
+                            </Fragment>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )
-            })
-          )}
-        </>
+                )
+              })
+            )}
+          </div>
+          <div className={`sets-pager-page sets-pager-overview${tab === 'overview' ? ' sets-pager-active' : ''}`}>
+            <TrainingCalendar sets={sets} />
+            <MuscleWeekSummary volumes={muscleVolumes} />
+          </div>
+        </div>
       )}
     </Drawer>
   )
