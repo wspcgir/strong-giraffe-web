@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { alphabeticGroups } from '../lib/alphabeticGroups'
 import { Drawer } from './Drawer'
@@ -37,7 +38,11 @@ export function GroupedList<T extends { id: string }>({
   archived,
 }: GroupedListProps<T>) {
   const navigate = useNavigate()
-  const groups = alphabeticGroups(items, displayName)
+  const [query, setQuery] = useState('')
+  const filtered = query.trim()
+    ? items.filter((item) => displayName(item).toLowerCase().includes(query.trim().toLowerCase()))
+    : items
+  const groups = alphabeticGroups(filtered, displayName)
 
   return (
     <Drawer
@@ -63,8 +68,20 @@ export function GroupedList<T extends { id: string }>({
         )
       }
     >
+      {items.length > 0 && (
+        <input
+          type="text"
+          className="picker-search"
+          placeholder="Search…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
+
       {items.length === 0 ? (
         <p>There's nothing here yet.</p>
+      ) : filtered.length === 0 ? (
+        <p>No matches.</p>
       ) : (
         groups.map(([letter, groupItems]) => (
           <div key={letter} className="group-section">

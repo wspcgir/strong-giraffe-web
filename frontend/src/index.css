@@ -228,6 +228,11 @@ select {
   align-items: center;
 }
 
+.picker-search {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
 .picker-row {
   display: flex;
   align-items: center;

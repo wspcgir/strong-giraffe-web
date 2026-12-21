@@ -21,6 +21,7 @@ export function MusclesPage() {
   const [archived, setArchived] = useState<Muscle[]>([])
   const [showArchived, setShowArchived] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
 
   async function refresh() {
     setLoading(true)
@@ -43,6 +44,10 @@ export function MusclesPage() {
   }
 
   if (loading) return <div className="page">Loading…</div>
+
+  const filtered = query.trim()
+    ? volumes.filter((v) => v.name.toLowerCase().includes(query.trim().toLowerCase()))
+    : volumes
 
   return (
     <Drawer
@@ -68,11 +73,23 @@ export function MusclesPage() {
         </div>
       }
     >
+      {volumes.length > 0 && (
+        <input
+          type="text"
+          className="picker-search"
+          placeholder="Search…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
+
       {volumes.length === 0 ? (
         <p>There's nothing here yet.</p>
+      ) : filtered.length === 0 ? (
+        <p>No matches.</p>
       ) : (
         <ul className="muscle-list">
-          {volumes.map((v) => (
+          {filtered.map((v) => (
             <li key={v.muscle_id} className="muscle-card">
               <button className="muscle-card-button" onClick={() => navigate(`/muscles/${v.muscle_id}`)}>
                 <div className="muscle-card-header">

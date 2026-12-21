@@ -247,12 +247,14 @@ where that content lives, not a distinct page.
 
 **Default Location (web-only addition, no native equivalent):** a
 per-user setting, also in the drawer:
-- A "Default Location" dropdown (every Location, plus "None") sets or
-  clears `users.default_location_id`.
+- A "Default Location" field (the same `SelectionField` → picker pattern
+  used everywhere else, see "List screens" above) sets
+  `users.default_location_id`. No "None" item — like every other
+  optional-reference field in this app (e.g. a Variation's Location),
+  it's unset until you pick one, and picking only ever replaces it with
+  another Location, never clears it back to unset.
 - A "Filter new sets by default location" checkbox, disabled whenever no
   default location is chosen, toggles `users.use_default_location`.
-  Picking "None" in the dropdown turns this off too, since there's
-  nothing left to filter by.
 - Persisted server-side (`GET`/`PATCH /settings`), not per-device —
   consistent with the project's server-state-over-client-tokens house
   style (see `docs/design/0004-user-accounts.md`). Effect: see "Select

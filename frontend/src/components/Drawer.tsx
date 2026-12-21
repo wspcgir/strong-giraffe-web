@@ -2,8 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 interface DrawerProps {
   title: string
-  /** Right-aligned slot next to the title (e.g. a picker's "Cancel"). */
-  topBarActions?: ReactNode
   /**
    * Screen-specific drawer content (archived-filter toggle, Delete,
    * the Set's Locked switch, Home's Backup/Restore/CSV-export) — see
@@ -14,6 +12,12 @@ interface DrawerProps {
    * dead code (see docs/tasks/0020-drawer-pattern-and-backup-restore.md).
    */
   drawerContent?: ReactNode
+  /**
+   * Floating bottom-left button, shown in place of the hamburger when
+   * there's no `drawerContent` to open — e.g. a picker's "Cancel".
+   * Ignored if `drawerContent` is given (the hamburger takes that slot).
+   */
+  secondaryActionButton?: ReactNode
   /** Floating bottom-right button — the native app's FAB (e.g. "+ Create new", "Save"). */
   actionButton?: ReactNode
   children: ReactNode
@@ -28,7 +32,7 @@ interface DrawerProps {
  * breakpoint, where the corners would overlap the content column, they
  * dock into a solid bottom bar instead — see index.css.
  */
-export function Drawer({ title, topBarActions, drawerContent, actionButton, children }: DrawerProps) {
+export function Drawer({ title, drawerContent, secondaryActionButton, actionButton, children }: DrawerProps) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -45,18 +49,19 @@ export function Drawer({ title, topBarActions, drawerContent, actionButton, chil
       <div className="page scaffold-page">
         <div className="picker-header">
           <h1>{title}</h1>
-          {topBarActions}
         </div>
         {children}
       </div>
 
-      {(drawerContent || actionButton) && (
+      {(drawerContent || secondaryActionButton || actionButton) && (
         <div className="fab-bar">
           <div className="fab-slot">
-            {drawerContent && (
+            {drawerContent ? (
               <button className="hamburger-button" aria-label="Menu" onClick={() => setOpen(true)}>
                 ☰
               </button>
+            ) : (
+              secondaryActionButton
             )}
           </div>
           <div className="fab-slot">{actionButton}</div>

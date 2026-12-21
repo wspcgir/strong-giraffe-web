@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { alphabeticGroups } from '../lib/alphabeticGroups'
 import { Drawer } from './Drawer'
 
@@ -35,16 +36,33 @@ export function SelectionPicker<T extends { id: string }>({
   onCreateNew,
   onCancel,
 }: SelectionPickerProps<T>) {
-  const groups = alphabeticGroups(items, displayName)
+  const [query, setQuery] = useState('')
+  const filtered = query.trim()
+    ? items.filter((item) => displayName(item).toLowerCase().includes(query.trim().toLowerCase()))
+    : items
+  const groups = alphabeticGroups(filtered, displayName)
 
   return (
     <Drawer
       title={title}
-      topBarActions={onCancel && <button onClick={onCancel}>Cancel</button>}
+      secondaryActionButton={onCancel && <button onClick={onCancel}>Cancel</button>}
       actionButton={<button onClick={onCreateNew}>+ Create new</button>}
     >
+      {items.length > 0 && (
+        <input
+          type="text"
+          className="picker-search"
+          placeholder="Search…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          autoFocus
+        />
+      )}
+
       {items.length === 0 ? (
         <p>There's nothing here yet.</p>
+      ) : filtered.length === 0 ? (
+        <p>No matches.</p>
       ) : (
         groups.map(([letter, groupItems]) => (
           <div key={letter} className="group-section">

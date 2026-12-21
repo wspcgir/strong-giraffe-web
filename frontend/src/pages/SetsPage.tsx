@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
 import { Drawer } from '../components/Drawer'
+import { SelectionPicker } from '../components/SelectionPicker'
 import { TrainingCalendar } from '../components/TrainingCalendar'
 import { downloadFile } from '../lib/download'
 import { formatDateHeading, groupSetsByDayThenExercise } from '../lib/grouping'
@@ -27,6 +28,7 @@ export function SetsPage() {
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [locations, setLocations] = useState<Location[]>([])
   const [settings, setSettings] = useState<UserSettings | null>(null)
+  const [view, setView] = useState<'main' | 'selectDefaultLocation'>('main')
   const [openVariations, setOpenVariations] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<{ text: string; isError: boolean } | null>(null)
@@ -53,12 +55,9 @@ export function SetsPage() {
     setSettings(await api.patch<UserSettings>('/settings', next))
   }
 
-  function handleDefaultLocationChange(locationId: string) {
-    const default_location_id = locationId || null
-    updateSettings({
-      default_location_id,
-      use_default_location: default_location_id ? (settings?.use_default_location ?? false) : false,
-    })
+  function handleSelectDefaultLocation(location: Location) {
+    updateSettings({ default_location_id: location.id, use_default_location: settings?.use_default_location ?? false })
+    setView('main')
   }
 
   function handleUseDefaultLocationToggle(checked: boolean) {
@@ -120,6 +119,20 @@ export function SetsPage() {
     })
   }
 
+  if (view === 'selectDefaultLocation') {
+    return (
+      <SelectionPicker
+        title="Select Default Location"
+        items={locations}
+        displayName={(loc) => loc.name}
+        onSelect={handleSelectDefaultLocation}
+        onEdit={(loc) => navigate(`/locations/${loc.id}`)}
+        onCreateNew={() => navigate('/locations/new')}
+        onCancel={() => setView('main')}
+      />
+    )
+  }
+
   return (
     <Drawer
       title="Strong Giraffe"
@@ -150,17 +163,9 @@ export function SetsPage() {
           <div className="default-location-section">
             <label>
               Default Location
-              <select
-                value={settings?.default_location_id ?? ''}
-                onChange={(e) => handleDefaultLocationChange(e.target.value)}
-              >
-                <option value="">None</option>
-                {locations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.name}
-                  </option>
-                ))}
-              </select>
+              <button type="button" className="selection-field" onClick={() => setView('selectDefaultLocation')}>
+                {settings?.default_location_name ?? 'Select…'}
+              </button>
             </label>
             <label className="checkbox-label">
               <input
