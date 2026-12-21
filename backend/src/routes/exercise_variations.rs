@@ -122,7 +122,13 @@ async fn list(
         query.filter(exercise_variations::archived_at.is_null())
     };
     if let Some(location_id) = q.location_id {
-        query = query.filter(exercise_variations::location_id.eq(location_id));
+        // A variation with no location at all applies anywhere, so it
+        // should still show up when filtering to a specific location.
+        query = query.filter(
+            exercise_variations::location_id
+                .eq(location_id)
+                .or(exercise_variations::location_id.is_null()),
+        );
     }
     let rows = query
         .select((

@@ -25,6 +25,8 @@ interface SelectionPickerProps<T extends { id: string }> {
   onEdit: (item: T) => void
   onCreateNew: () => void
   onCancel?: () => void
+  /** Only for fields where no selection is valid (e.g. a Variation's optional Location) — resets the field to unset. */
+  onClear?: () => void
 }
 
 export function SelectionPicker<T extends { id: string }>({
@@ -35,6 +37,7 @@ export function SelectionPicker<T extends { id: string }>({
   onEdit,
   onCreateNew,
   onCancel,
+  onClear,
 }: SelectionPickerProps<T>) {
   const [query, setQuery] = useState('')
   const filtered = query.trim()
@@ -57,6 +60,17 @@ export function SelectionPicker<T extends { id: string }>({
           onChange={(e) => setQuery(e.target.value)}
           autoFocus
         />
+      )}
+
+      {onClear && (
+        <ul>
+          <li className="picker-row picker-clear-row">
+            <button onClick={onClear} aria-label="Clear" title="Clear the current selection">
+              ✕
+            </button>
+            <span className="picker-row-name">No selection</span>
+          </li>
+        </ul>
       )}
 
       {items.length === 0 ? (

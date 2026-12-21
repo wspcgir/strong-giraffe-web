@@ -241,6 +241,12 @@ select {
   padding: 0.35rem 0;
 }
 
+.picker-clear-row {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
 .picker-row-name {
   flex: 1;
 }

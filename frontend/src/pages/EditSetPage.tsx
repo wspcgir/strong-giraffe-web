@@ -246,6 +246,11 @@ export function EditSetPage() {
         onEdit={(v) => navigate(`/exercise_variations/${v.id}`)}
         onCreateNew={() => navigate(`/exercise_variations/new?exercise_id=${exerciseId}`)}
         onCancel={() => setView('form')}
+        onClear={() => {
+          setVariationId(null)
+          setVariationName(null)
+          setView('form')
+        }}
       />
     )
   }

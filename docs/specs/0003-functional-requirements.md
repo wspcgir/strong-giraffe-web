@@ -205,6 +205,17 @@ edited) and not a bare `<select>` either. One consistent interaction for
 distinction between "this needs a rich modal" and "this needs a full
 picker" doesn't carry forward.
 
+**Web-only addition — clearing an optional selection:** for any field
+the picker is selecting *for* that's genuinely optional (a Variation's
+Location, a Set's Variation, the Default Location setting) — never for
+a required field like Exercise's Muscle or a Set's Exercise — the picker
+shows a "No selection" row above the alphabetic groups, separated from
+them by a divider. Tapping it clears the field back to unset instead of
+picking a value. This was missing entirely at first (the only way to
+unset a Variation's Location, once set, was to edit the database
+directly), so every picker call site now opts in by passing a callback
+for it when, and only when, unset is a valid state for that field.
+
 ### Drawer = screen-specific actions, not global nav (unchanged)
 The hamburger icon in the bottom bar opens a side drawer, but its
 contents differ per screen (Home's drawer has Backup/Restore/CSV-export;
@@ -249,10 +260,10 @@ where that content lives, not a distinct page.
 per-user setting, also in the drawer:
 - A "Default Location" field (the same `SelectionField` → picker pattern
   used everywhere else, see "List screens" above) sets
-  `users.default_location_id`. No "None" item — like every other
-  optional-reference field in this app (e.g. a Variation's Location),
-  it's unset until you pick one, and picking only ever replaces it with
-  another Location, never clears it back to unset.
+  `users.default_location_id`. The picker's "No selection" row (see
+  "Entity selection" below) clears it back to unset and, since there's
+  no longer a location to filter by, turns `use_default_location` off
+  too in the same request.
 - A "Filter new sets by default location" checkbox, disabled whenever no
   default location is chosen, toggles `users.use_default_location`.
 - Persisted server-side (`GET`/`PATCH /settings`), not per-device —
@@ -535,10 +546,13 @@ Title reads "Edit Set" when unlocked, "View Set" when locked.
   bug means this screen natively and incorrectly says "Exercise" too).
   **Web-only addition:** for a brand-new (not-yet-saved) set, if the
   drawer's "Filter new sets by default location" toggle is on, this list
-  is narrowed to variations at the chosen default location only — see
-  "Default Location" under "Home" below. An existing set being edited
-  always sees its full, unfiltered variation list, so its already-chosen
-  variation (possibly logged at a different location) still resolves to
+  is narrowed to variations at the chosen default location **plus any
+  variation with no location set at all** — a variation never tied to a
+  specific place is assumed to apply everywhere, so the filter never
+  hides it. See "Default Location" under "Home" below. An existing set
+  being edited always sees its full, unfiltered variation list, so its
+  already-chosen variation (possibly logged at a different location)
+  still resolves to
   a name.
 
 ## Legacy screens (not ported — see 0002-user-requirements.md)

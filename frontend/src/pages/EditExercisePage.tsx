@@ -160,6 +160,10 @@ export function EditExercisePage() {
         onEdit={(loc) => navigate(`/locations/${loc.id}`)}
         onCreateNew={() => navigate('/locations/new')}
         onCancel={() => setSelectingLocationFor(null)}
+        onClear={() => {
+          updateVariation(selectingLocationFor, { location_id: null, location_name: null })
+          setSelectingLocationFor(null)
+        }}
       />
     )
   }

@@ -85,6 +85,11 @@ export function EditVariationPage() {
         onEdit={(loc) => navigate(`/locations/${loc.id}`)}
         onCreateNew={() => navigate('/locations/new')}
         onCancel={() => setView('form')}
+        onClear={() => {
+          setLocationId(null)
+          setLocationName(null)
+          setView('form')
+        }}
       />
     )
   }

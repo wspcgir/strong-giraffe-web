@@ -68,6 +68,11 @@ export function SetsPage() {
     setView('main')
   }
 
+  function handleClearDefaultLocation() {
+    updateSettings({ default_location_id: null, use_default_location: false })
+    setView('main')
+  }
+
   function handleUseDefaultLocationToggle(checked: boolean) {
     if (!settings?.default_location_id) return
     updateSettings({ default_location_id: settings.default_location_id, use_default_location: checked })
@@ -151,6 +156,7 @@ export function SetsPage() {
         onEdit={(loc) => navigate(`/locations/${loc.id}`)}
         onCreateNew={() => navigate('/locations/new')}
         onCancel={() => setView('main')}
+        onClear={handleClearDefaultLocation}
       />
     )
   }
