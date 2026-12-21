@@ -99,6 +99,7 @@ async fn get_one(
 pub struct ListQuery {
     #[serde(default)]
     archived: bool,
+    location_id: Option<Uuid>,
 }
 
 async fn list(
@@ -120,6 +121,9 @@ async fn list(
     } else {
         query.filter(exercise_variations::archived_at.is_null())
     };
+    if let Some(location_id) = q.location_id {
+        query = query.filter(exercise_variations::location_id.eq(location_id));
+    }
     let rows = query
         .select((
             exercise_variations::id,

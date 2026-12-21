@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Drawer } from '../components/Drawer'
 import { api } from '../lib/api'
 import { nowWithLocalOffset } from '../lib/time'
@@ -95,7 +95,7 @@ export function MusclesPage() {
       )}
 
       <p>
-        <Link to="/">Back</Link>
+        <button onClick={() => navigate('/')}>Back</button>
       </p>
     </Drawer>
   )

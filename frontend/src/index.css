@@ -244,6 +244,12 @@ select {
   margin-top: 1.5rem;
 }
 
+.default-location-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .intensity-grey {
   background: #9ca3af;
 }
@@ -305,15 +311,6 @@ select {
   padding: 0.5rem 0.6rem;
   font-size: 1rem;
   cursor: pointer;
-}
-
-.link-button {
-  background: none;
-  border: none;
-  color: var(--accent);
-  padding: 0;
-  cursor: pointer;
-  text-decoration: underline;
 }
 
 .training-calendar {
@@ -480,18 +477,29 @@ select {
   padding-bottom: 5rem;
 }
 
-.fab-slot {
+/*
+ * Both action slots live in one fixed full-width flex row with
+ * space-between, so on wide viewports the two end up floating at the
+ * viewport's bottom corners (beside the centered content column) with
+ * no visible bar — but below the narrow breakpoint, where the corners
+ * sit too close to the 640px content column to avoid overlapping it,
+ * the row docks into a solid, bordered bar instead, matching the native
+ * app's BottomAppBar.
+ */
+.fab-bar {
   position: fixed;
+  left: 0;
+  right: 0;
   bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1.5rem;
   z-index: 40;
+  pointer-events: none;
 }
 
-.fab-slot-left {
-  left: 1.5rem;
-}
-
-.fab-slot-right {
-  right: 1.5rem;
+.fab-slot {
+  pointer-events: auto;
 }
 
 .fab-slot button {
@@ -518,6 +526,23 @@ select {
   line-height: 1;
 }
 
+@media (max-width: 900px) {
+  .fab-bar {
+    bottom: 0;
+    max-width: 640px;
+    margin: 0 auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .fab-slot button {
+    box-shadow: none;
+  }
+}
+
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -536,5 +561,6 @@ select {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: flex-end;
   gap: 0.75rem;
 }

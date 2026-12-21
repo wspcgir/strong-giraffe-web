@@ -18,6 +18,8 @@ pub struct User {
     pub is_admin: bool,
     pub disabled_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
+    pub default_location_id: Option<Uuid>,
+    pub use_default_location: bool,
 }
 
 #[derive(Insertable)]

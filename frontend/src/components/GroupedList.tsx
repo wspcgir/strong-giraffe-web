@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { alphabeticGroups } from '../lib/alphabeticGroups'
 import { Drawer } from './Drawer'
 
@@ -36,6 +36,7 @@ export function GroupedList<T extends { id: string }>({
   onCreateNew,
   archived,
 }: GroupedListProps<T>) {
+  const navigate = useNavigate()
   const groups = alphabeticGroups(items, displayName)
 
   return (
@@ -82,7 +83,7 @@ export function GroupedList<T extends { id: string }>({
       )}
 
       <p>
-        <Link to="/">Back</Link>
+        <button onClick={() => navigate('/')}>Back</button>
       </p>
     </Drawer>
   )

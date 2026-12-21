@@ -10,6 +10,13 @@ export interface Location {
   archived_at: string | null
 }
 
+/** GET/PATCH /settings response shape — see docs/specs/0003-functional-requirements.md "Sets list". */
+export interface UserSettings {
+  default_location_id: string | null
+  default_location_name: string | null
+  use_default_location: boolean
+}
+
 export interface Muscle {
   id: string
   name: string

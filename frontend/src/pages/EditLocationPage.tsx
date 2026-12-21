@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Drawer } from '../components/Drawer'
 import { api } from '../lib/api'
 import type { DeleteResult, Location } from '../lib/types'
@@ -65,7 +65,7 @@ export function EditLocationPage() {
         </label>
       </form>
       <p>
-        <Link to="/locations">Back</Link>
+        <button onClick={() => navigate('/locations')}>Back</button>
       </p>
     </Drawer>
   )

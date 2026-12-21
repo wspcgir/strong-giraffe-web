@@ -7,7 +7,7 @@ import { DEFAULT_MAX_BARS, seriesFromPreviousSets } from '../lib/barChart'
 import { formatDateHeading, formatDateTime, groupSetsByDayThenExercise } from '../lib/grouping'
 import { intensityColorClass, intensityLabel } from '../lib/intensity'
 import { nowWithLocalOffset } from '../lib/time'
-import type { DeleteResult, Exercise, ExerciseVariation, PlainSet, SetContent, SetSummary } from '../lib/types'
+import type { DeleteResult, Exercise, ExerciseVariation, PlainSet, SetContent, SetSummary, UserSettings } from '../lib/types'
 
 type View = 'form' | 'selectExercise' | 'selectVariation'
 
@@ -47,6 +47,7 @@ export function EditSetPage() {
 
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [variations, setVariations] = useState<ExerciseVariation[]>([])
+  const [settings, setSettings] = useState<UserSettings | null>(null)
   const [previousSets, setPreviousSets] = useState<SetSummary[]>([])
   const [byVolume, setByVolume] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -55,6 +56,7 @@ export function EditSetPage() {
 
   useEffect(() => {
     api.get<Exercise[]>('/exercises').then(setExercises)
+    api.get<UserSettings>('/settings').then(setSettings)
   }, [])
 
   useEffect(() => {
@@ -100,8 +102,14 @@ export function EditSetPage() {
 
   useEffect(() => {
     if (!exerciseId) return
-    api.get<ExerciseVariation[]>(`/exercises/${exerciseId}/variations`).then(setVariations)
-  }, [exerciseId])
+    // Only a new set's variation choices are narrowed by the default
+    // location — an existing set keeps its full variation list so its
+    // already-chosen variation (possibly from a different location)
+    // still resolves to a name.
+    const locationId = isNew && settings?.use_default_location ? settings.default_location_id : null
+    const query = locationId ? `?location_id=${locationId}` : ''
+    api.get<ExerciseVariation[]>(`/exercises/${exerciseId}/variations${query}`).then(setVariations)
+  }, [exerciseId, isNew, settings])
 
   useEffect(() => {
     if (!variationId) return
@@ -168,7 +176,7 @@ export function EditSetPage() {
           comment,
         })
       }
-      navigate('/sets')
+      navigate('/')
     } finally {
       setSaving(false)
     }
@@ -181,7 +189,7 @@ export function EditSetPage() {
       if (!window.confirm(`${result.message}\n\nDelete anyway?`)) return
       await api.delete<DeleteResult>(`/workout_sets/${routeId}?confirm=true`)
     }
-    navigate('/sets')
+    navigate('/')
   }
 
   // "saves your current in-progress edits first, then opens that older
@@ -374,9 +382,7 @@ export function EditSetPage() {
       </section>
 
       <p>
-        <button className="link-button" onClick={() => navigate('/sets')}>
-          Back
-        </button>
+        <button onClick={() => navigate('/')}>Back</button>
       </p>
     </Drawer>
   )

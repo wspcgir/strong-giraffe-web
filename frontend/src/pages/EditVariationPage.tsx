@@ -112,9 +112,7 @@ export function EditVariationPage() {
         </label>
       </form>
       <p>
-        <button className="link-button" onClick={() => navigate(-1)}>
-          Back
-        </button>
+        <button onClick={() => navigate(-1)}>Back</button>
       </p>
     </Drawer>
   )

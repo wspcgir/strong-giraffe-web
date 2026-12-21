@@ -21,11 +21,12 @@ interface DrawerProps {
 
 /**
  * React equivalent of the native app's `ModalDrawerScaffold`: a title
- * bar, a floating action button pinned to the bottom-right corner, a
- * floating hamburger (opens the drawer) pinned to the bottom-left, and
- * the sliding drawer panel itself. Floating rather than a full-width bar
- * so on wide viewports both sit beside the centered content column
- * instead of under it.
+ * bar, an action button pinned to the bottom-right corner, a hamburger
+ * (opens the drawer) pinned to the bottom-left, and the sliding drawer
+ * panel itself. On wide viewports both float beside the centered
+ * content column with no visible bar; below the `.fab-bar` CSS
+ * breakpoint, where the corners would overlap the content column, they
+ * dock into a solid bottom bar instead — see index.css.
  */
 export function Drawer({ title, topBarActions, drawerContent, actionButton, children }: DrawerProps) {
   const [open, setOpen] = useState(false)
@@ -49,23 +50,24 @@ export function Drawer({ title, topBarActions, drawerContent, actionButton, chil
         {children}
       </div>
 
-      {drawerContent && (
-        <div className="fab-slot fab-slot-left">
-          <button className="hamburger-button" aria-label="Menu" onClick={() => setOpen(true)}>
-            ☰
-          </button>
+      {(drawerContent || actionButton) && (
+        <div className="fab-bar">
+          <div className="fab-slot">
+            {drawerContent && (
+              <button className="hamburger-button" aria-label="Menu" onClick={() => setOpen(true)}>
+                ☰
+              </button>
+            )}
+          </div>
+          <div className="fab-slot">{actionButton}</div>
         </div>
       )}
-
-      {actionButton && <div className="fab-slot fab-slot-right">{actionButton}</div>}
 
       {open && drawerContent && (
         <div className="drawer-backdrop" onClick={() => setOpen(false)}>
           <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <button className="link-button" onClick={() => setOpen(false)}>
-              Close
-            </button>
             {drawerContent}
+            <button onClick={() => setOpen(false)}>Close</button>
           </div>
         </div>
       )}

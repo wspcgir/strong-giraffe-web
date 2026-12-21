@@ -101,8 +101,8 @@ with a button that created one for you.*
 
 **Decided:** the entry points themselves are conditional instead. On
 Home:
-- "Exercises" button is hidden unless ≥1 Muscle exists.
-- "Sets" button is hidden unless ≥1 Muscle **and** ≥1 Exercise exist.
+- "Exercises" link is hidden unless ≥1 Muscle exists.
+- "Sets" content is hidden unless ≥1 Muscle **and** ≥1 Exercise exist.
 - "Locations" and "Muscles" are always visible (nothing is a prerequisite
   for them).
 
@@ -112,6 +112,18 @@ Exercises page with zero muscles redirects to Home rather than rendering
 anything. There's no more in-page "you're missing X, here's a button to
 fix it" screen; the only way to satisfy a prerequisite is to go create it
 through its own list screen, which is always reachable.
+
+**Web-only follow-up decision:** Home and Sets list are merged into one
+screen at `/` (see "Home" below) — there's no longer a separate page for
+the hidden-entry-point redirect to land on. The prerequisite gating now
+hides *content on that same screen* instead of hiding navigation to a
+different one: with 0 Muscles, the page shows "Create a Muscle to get
+started" in place of the calendar/history; with ≥1 Muscle but 0
+Exercises, "Create an Exercise to start logging sets." The "+ New Set"
+action button is likewise hidden until both exist. Locations/Muscles/
+Exercises navigation — along with the signed-in email and
+Backup/Restore/Export CSV — moved from the main screen into the drawer,
+since the main screen's content is now the Sets history itself.
 
 ### List screens: one unified layout for the plain ones
 
@@ -202,9 +214,19 @@ edit screens' drawers have just a Delete button, or nothing).
 
 ### Home
 **Purpose:** top-level navigation hub.
+
+**Web-only deviation:** the native app has Home and Sets list as two
+separate screens. The web port merges them — `/` *is* the Sets list (see
+"Sets list" below), with Locations/Muscles/Exercises navigation, the
+signed-in email, and Backup/Restore/Export CSV all moved into the
+drawer instead of Home's main content. There's no longer a screen whose
+sole purpose is "top-level navigation hub"; this section now describes
+where that content lives, not a distinct page.
+
 **Actions:**
-- Tap "Locations" / "Muscles" / "Exercises" / "Sets" → navigate to that
-  list screen.
+- Drawer → "Locations" / "Muscles" / "Exercises" → navigate to that list
+  screen (Exercises hidden unless ≥1 Muscle exists, per "Required
+  prerequisites" above).
 - Drawer → "Backup": opens the OS file-save dialog, writes a JSON
   snapshot (locations, muscles, exercises, variations, sets — **not**
   equipment) to the chosen file, named
@@ -221,6 +243,20 @@ edit screens' drawers have just a Delete button, or nothing).
   with the `strong-giraffe-backup-{timestamp}` prefix (not `-export-`;
   native naming quirk, not a requirement to replicate). Shows a toast
   ("Export created!" or an error).
+- Drawer → "Log out".
+
+**Default Location (web-only addition, no native equivalent):** a
+per-user setting, also in the drawer:
+- A "Default Location" dropdown (every Location, plus "None") sets or
+  clears `users.default_location_id`.
+- A "Filter new sets by default location" checkbox, disabled whenever no
+  default location is chosen, toggles `users.use_default_location`.
+  Picking "None" in the dropdown turns this off too, since there's
+  nothing left to filter by.
+- Persisted server-side (`GET`/`PATCH /settings`), not per-device —
+  consistent with the project's server-state-over-client-tokens house
+  style (see `docs/design/0004-user-accounts.md`). Effect: see "Select
+  Variation sub-screen" under "Edit Set" below.
 
 ### Locations list
 **Purpose:** manage the list of physical places you train at.
@@ -354,10 +390,13 @@ already used explicit save natively).
 
 ### Sets list
 **Layout:** exempt from the unified list pattern above — keeps its own
-distinct day-grouped design, not the alphabetic-grouped one.
-**Reachability:** only reachable if ≥1 Muscle and ≥1 Exercise exist
-(Home's "Sets" button is hidden otherwise; see "Required prerequisites"
-above).
+distinct day-grouped design, not the alphabetic-grouped one. This is the
+screen at `/` — see "Home" above for the web-only merge.
+**Reachability:** always reachable (it's the landing page), but its
+content — the training calendar, the day-grouped history, and the
+"+ New Set" action button — is replaced with a prompt to create a Muscle
+or Exercise first when ≥1 Muscle and ≥1 Exercise don't both exist yet;
+see "Required prerequisites" above.
 **Displayed:** every logged set, grouped by calendar date (newest first),
 then within each date grouped by exercise+variation. Each date is a card
 headed by its formatted date; under it, one row per exercise+variation
@@ -439,6 +478,13 @@ Title reads "Edit Set" when unlocked, "View Set" when locked.
   for the current exercise only, each labeled "`name` (`locationName`)"
   if it has a location. Titled "Select Variation" (the native app's title
   bug means this screen natively and incorrectly says "Exercise" too).
+  **Web-only addition:** for a brand-new (not-yet-saved) set, if the
+  drawer's "Filter new sets by default location" toggle is on, this list
+  is narrowed to variations at the chosen default location only — see
+  "Default Location" under "Home" below. An existing set being edited
+  always sees its full, unfiltered variation list, so its already-chosen
+  variation (possibly logged at a different location) still resolves to
+  a name.
 
 ## Legacy screens (not ported — see 0002-user-requirements.md)
 

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Drawer } from '../components/Drawer'
 import { SelectionPicker } from '../components/SelectionPicker'
 import { api } from '../lib/api'
@@ -214,7 +214,7 @@ export function EditExercisePage() {
       </form>
 
       <p>
-        <Link to="/exercises">Back</Link>
+        <button onClick={() => navigate('/exercises')}>Back</button>
       </p>
     </Drawer>
   )

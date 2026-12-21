@@ -5,6 +5,7 @@ mod exercise_variations;
 mod exercises;
 mod locations;
 mod muscles;
+mod settings;
 mod workout_sets;
 
 use axum::{routing::get, Router};
@@ -20,6 +21,7 @@ pub fn build_router(state: AppState) -> Router {
         .nest("/exercises", exercises::router())
         .nest("/exercise_variations", exercise_variations::item_router())
         .nest("/workout_sets", workout_sets::router())
+        .nest("/settings", settings::router())
         .nest("/backup", backup::router())
         .nest("/export", backup::export_router());
 

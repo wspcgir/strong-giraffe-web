@@ -56,6 +56,8 @@ diesel::table! {
         is_admin -> Bool,
         disabled_at -> Nullable<Timestamptz>,
         created_at -> Timestamptz,
+        default_location_id -> Nullable<Uuid>,
+        use_default_location -> Bool,
     }
 }
 
@@ -78,7 +80,6 @@ diesel::joinable!(exercise_variations -> locations (location_id));
 diesel::joinable!(exercise_variations -> users (user_id));
 diesel::joinable!(exercises -> muscles (muscle_id));
 diesel::joinable!(exercises -> users (user_id));
-diesel::joinable!(locations -> users (user_id));
 diesel::joinable!(muscles -> users (user_id));
 diesel::joinable!(sessions -> users (user_id));
 diesel::joinable!(workout_sets -> exercise_variations (variation_id));

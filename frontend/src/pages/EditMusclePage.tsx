@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Drawer } from '../components/Drawer'
 import { api } from '../lib/api'
 import type { DeleteResult, Muscle } from '../lib/types'
@@ -65,7 +65,7 @@ export function EditMusclePage() {
         </label>
       </form>
       <p>
-        <Link to="/muscles">Back</Link>
+        <button onClick={() => navigate('/muscles')}>Back</button>
       </p>
     </Drawer>
   )

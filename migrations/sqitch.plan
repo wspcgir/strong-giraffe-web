@@ -8,3 +8,4 @@ muscles [users] 2026-12-06T18:00:03Z Jeff Dwyer <jeffreydwyer95@gmail.com> # mus
 exercises [muscles users] 2026-12-06T18:00:04Z Jeff Dwyer <jeffreydwyer95@gmail.com> # movements, tied to a muscle
 exercise_variations [exercises locations users] 2026-12-06T18:00:05Z Jeff Dwyer <jeffreydwyer95@gmail.com> # how an exercise was actually performed
 workout_sets [exercises exercise_variations users] 2026-12-06T18:00:06Z Jeff Dwyer <jeffreydwyer95@gmail.com> # logged sets
+users_default_location [users locations] 2026-12-21T16:02:44Z Jeff <jeff@nixos> # default-location preference on users
