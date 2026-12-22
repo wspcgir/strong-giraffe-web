@@ -440,7 +440,11 @@ hidden, since there's nothing to page between.
   Normal/Early-Failure-only "qualifying" rule, as the Muscles list's
   weekly-overload bars (`GET /muscles/weekly-volume`). Not split by
   intensity color or day — just those two weekly totals per muscle,
-  alphabetical by muscle name.
+  alphabetical by muscle name. A muscle whose `this_week` is nonzero and
+  has caught up to or passed its `last_week` is rendered bold (name and
+  count both), as a lighter-weight cue than the Muscles list's colored
+  overload bars — a muscle with zero sets both weeks (`0/0`) doesn't
+  count as "caught up" and stays unbold.
 - **History tab:** the day-grouped set history described under
   "Displayed" below — unchanged from before this screen became a pager,
   just on its own tab instead of always showing beneath the calendar.
@@ -456,22 +460,18 @@ that set's intensity (same 5-color mapping as muscle-overload, but keyed
 to Intensity directly: Grey/Blue/Green/Orange/Red for
 NoActivation/Easy/Normal/EarlyFailure/Pain).
 
-**Web-only addition — per-day muscle breakdown:** to the right of the
-exercise rows (its own column, not stacked above them), each date card
-also lists every muscle worked that day with its non-grey
-(non-NoActivation) set count, colored by the same red/orange/green/blue/
-grey rule as the training calendar below (applied to that muscle's sets
-for the day) and, when more than one intensity color contributed,
-followed by a parenthetical comma-separated breakdown in Red, Orange,
-Green, Blue order — e.g. "Chest: 10 (4,6)" (4 Early Failure sets, 6 Easy
-sets; Pain and Normal were both zero that day for Chest, so they're
-omitted). A muscle with only one color that day shows just the colored
-total with no parenthetical, e.g. "Calves: 1". Grey sets never count
-toward the total; a muscle worked only with grey sets that day doesn't
-get a line at all, rather than showing "Muscle: 0". Rows align on the
-colon across the column. The muscle name itself (separately from the
-total's color) is colored red if any of that day's sets for it were
-Pain, otherwise the default text color.
+**Web-only addition — per-day muscle counts:** above the exercise rows,
+each date card also lists every muscle worked that day with its non-grey
+(non-NoActivation) set count — e.g. "Chest 10" — in the same wrapping
+auto-fill grid as the Overview tab's weekly muscle counts (see
+`.muscle-count-row`/`.muscle-count-item`), so the two read as one shared
+layout rather than two bespoke ones. The total is colored by the same
+red/orange/green/blue/grey rule as the training calendar (applied to
+that muscle's sets for the day). Grey sets never count toward the total;
+a muscle worked only with grey sets that day doesn't get an entry at
+all, rather than showing "Muscle 0". The muscle name itself (separately
+from the total's color) is colored red if any of that day's sets for it
+were Pain, otherwise the default text color.
 
 **Actions:**
 - Tap "+" → opens a draft new-Set editor, unlocked. The draft is

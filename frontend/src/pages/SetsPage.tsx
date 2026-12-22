@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
@@ -242,69 +242,51 @@ export function SetsPage() {
                 return (
                   <div key={day.dateKey} className="day-card">
                     <h2>{formatDateHeading(day.date)}</h2>
-                    <div className="day-card-body">
-                      <div className="day-card-exercises">
-                        {day.groups.map((group) => {
-                          const first = group[0]
-                          const groupKey = `${day.dateKey}:${first.exercise_id}:${first.variation_id ?? ''}`
-                          const isOpen = openVariations.has(groupKey)
-                          return (
-                            <div key={groupKey} className="exercise-group">
-                              <button
-                                className="exercise-name-toggle"
-                                onClick={() => first.variation_name && toggleVariation(groupKey)}
-                              >
-                                {first.exercise_name}
-                                {first.variation_name && (
-                                  <span className="chevron">{isOpen ? '▲' : '▼'}</span>
-                                )}
-                              </button>
-                              {isOpen && first.variation_name && (
-                                <p className="variation-name">{first.variation_name}</p>
-                              )}
-                              <div className="pill-row">
-                                {group.map((s) => (
-                                  <button
-                                    key={s.id}
-                                    className={`pill ${intensityColorClass(s.intensity)}`}
-                                    onClick={() => navigate(`/sets/${s.id}`)}
-                                  >
-                                    {s.reps} | {s.weight}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )
-                        })}
+                    {breakdown.length > 0 && (
+                      <div className="day-muscle-counts muscle-count-row">
+                        {breakdown.map((m) => (
+                          <span key={m.muscleId} className="muscle-count-item">
+                            <span className={`muscle-count-name${m.hasRed ? ' text-red' : ''}`}>{m.muscleName}</span>
+                            <span className={`muscle-count-value${m.color === 'grey' ? '' : ` text-${m.color}`}`}>
+                              {m.total}
+                            </span>
+                          </span>
+                        ))}
                       </div>
-                      {breakdown.length > 0 && (
-                        <div className="muscle-breakdown">
-                          {breakdown.map((m) => (
-                            <Fragment key={m.muscleId}>
-                              <span className={`muscle-breakdown-name${m.hasRed ? ' text-red' : ''}`}>
-                                {m.muscleName}:
-                              </span>
-                              <span className="muscle-breakdown-value">
-                                <span className={m.color === 'grey' ? undefined : `text-${m.color}`}>
-                                  {m.total}
-                                </span>
-                                {m.parts.length > 1 && (
-                                  <>
-                                    {' ('}
-                                    {m.parts.map((p, i) => (
-                                      <span key={p.color}>
-                                        {i > 0 && ','}
-                                        <span className={`text-${p.color}`}>{p.count}</span>
-                                      </span>
-                                    ))}
-                                    )
-                                  </>
-                                )}
-                              </span>
-                            </Fragment>
-                          ))}
-                        </div>
-                      )}
+                    )}
+                    <div className="day-card-exercises">
+                      {day.groups.map((group) => {
+                        const first = group[0]
+                        const groupKey = `${day.dateKey}:${first.exercise_id}:${first.variation_id ?? ''}`
+                        const isOpen = openVariations.has(groupKey)
+                        return (
+                          <div key={groupKey} className="exercise-group">
+                            <button
+                              className="exercise-name-toggle"
+                              onClick={() => first.variation_name && toggleVariation(groupKey)}
+                            >
+                              {first.exercise_name}
+                              {first.variation_name && (
+                                <span className="chevron">{isOpen ? '▲' : '▼'}</span>
+                              )}
+                            </button>
+                            {isOpen && first.variation_name && (
+                              <p className="variation-name">{first.variation_name}</p>
+                            )}
+                            <div className="pill-row">
+                              {group.map((s) => (
+                                <button
+                                  key={s.id}
+                                  className={`pill ${intensityColorClass(s.intensity)}`}
+                                  onClick={() => navigate(`/sets/${s.id}`)}
+                                >
+                                  {s.reps} | {s.weight}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
                 )

@@ -290,33 +290,8 @@ select {
   color: #ef4444;
 }
 
-.day-card-body {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-}
-
-.day-card-exercises {
-  flex: 1;
-  min-width: 0;
-}
-
-.muscle-breakdown {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: 0.4rem;
-  row-gap: 0.15rem;
-  font-size: 0.9rem;
-}
-
-.muscle-breakdown-name {
-  justify-self: end;
-  white-space: nowrap;
-}
-
-.muscle-breakdown-value {
-  white-space: nowrap;
+.day-muscle-counts {
+  margin-bottom: 0.5rem;
 }
 
 .intensity-slider {
@@ -433,18 +408,36 @@ select {
   border-color: var(--accent);
 }
 
-.muscle-week-summary {
+.muscle-count-row {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 0.5rem 0.75rem;
-  margin-top: 1.5rem;
 }
 
-.muscle-week-item {
+.muscle-count-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
   font-size: 0.9rem;
-  white-space: nowrap;
+}
+
+.muscle-count-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muscle-count-value {
+  white-space: nowrap;
+}
+
+.muscle-count-caught-up {
+  font-weight: 600;
+}
+
+.muscle-week-summary {
+  margin-top: 1.5rem;
 }
 
 .training-calendar-weekdays,
