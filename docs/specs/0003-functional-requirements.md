@@ -141,34 +141,32 @@ variation, location, etc." (commit `2a80d06`, "Improves List Pages") but
 the migration never reached the primary Locations/Muscles/Exercises
 lists — they still run the older layouts today.*
 
-**Decided:** Locations, Exercises, and the Select-Exercise/
+**Decided:** Locations, Muscles, Exercises, and the Select-Exercise/
 Select-Variation pickers all use the one grouped layout: alphabetic-
 first-letter section headers, a "+" to create (opening a draft per
 "Entity creation" above), and a drawer holding both the sort-order
 picker and (new, tying into the archiving decision above) an
-active/archived filter toggle.
+active/archived filter toggle. Muscles' weekly-overload progress bar
+(name + colored bar comparing this week's qualifying set count to last
+week's) was dropped entirely rather than carried into the shared
+component — the only surviving this-week-vs-last-week cue in the app is
+the bold-text treatment on the Sets screen's Overview tab (see "Sets
+list" below).
 
 What differs between those is only what each row's icon affordances *do*,
 since that's inherently context-dependent:
-- On a **standalone management list** (Locations, Exercises): there's no
-  parent flow to hand a selection back to, so tapping a row (or either
-  icon) just opens that record's edit screen. Select and Edit collapse
-  into the same action here.
+- On a **standalone management list** (Locations, Muscles, Exercises):
+  there's no parent flow to hand a selection back to, so tapping a row
+  (or either icon) just opens that record's edit screen. Select and Edit
+  collapse into the same action here.
 - On a **picker sub-screen** (Select Exercise, Select Variation, reached
   from inside Edit Set): the checkmark means "use this one for the set
   I'm editing" and the pencil means "go edit this exercise/variation's
   own record, leaving the set I was editing on the back stack" — these
   stay two distinct actions, as they are natively.
 
-**Exceptions — two screens keep their own distinct design, not this
+**Exceptions — one screen keeps its own distinct design, not this
 pattern:**
-- **Muscles list** — its row needs to show the weekly-overload progress
-  bar (name + colored bar, see "Muscles list" below), which is the whole
-  point of that screen, not an incidental extra. Rather than bending the
-  shared component to accommodate it, Muscles keeps its existing bespoke
-  card-list design as-is (whole-card-tap to edit). It still gains the
-  archived-filter toggle from the archiving decision, just in its own
-  drawer rather than the shared component's.
 - **Sets list** — it isn't a flat list of entities to pick or edit at
   all, it's a day-grouped history view (date cards, each containing
   exercise+variation sub-groups of pill buttons, see "Sets list" below).
@@ -294,31 +292,17 @@ alphabetic-grouped rows, name only, tap-to-edit.
   permanently deleting it.
 
 ### Muscles list
-**Purpose:** the core weekly-progress view — not just a CRUD list.
-**Layout:** exempt from the unified list pattern above (see "List
-screens") — keeps its own bespoke card-list design, not the
-alphabetic-grouped one. Each card shows the muscle's name and a
-horizontal progress bar comparing this week's qualifying set count to
-last week's. The bar's fill width is `thisWeek / lastWeek` (capped at
-full when `thisWeek >= lastWeek`), labeled "`thisWeek`/`lastWeek`", and
-colored by `overloadIndicator`:
-
-| Condition | Color | Meaning |
-|---|---|---|
-| `thisWeek < lastWeek / 2` | Grey | significantly behind last week |
-| `lastWeek/2 <= thisWeek < lastWeek` | Blue | somewhat behind |
-| `thisWeek == lastWeek` | Green | holding steady |
-| `thisWeek > lastWeek` | Orange | progressing / overloading |
-
-"Qualifying set" = intensity Normal or Early Failure only (see
-[0001-domain-model.md](./0001-domain-model.md)'s weekly-count logic);
-Easy/No-Activation/Pain sets don't count toward either week's number.
+**Layout:** the unified list pattern (see "List screens" above) —
+alphabetic-grouped rows, name only, tap-to-edit, drawer archived-filter
+toggle. No weekly-progress indicator here — that moved to the Sets
+screen's Overview tab (see "Sets list" below), which is the only place
+this-week-vs-last-week counts still show up.
 **Actions:**
 - Tap a row → Edit Muscle for that muscle.
 - Tap "+" → opens a draft new-Muscle editor (Name field, staged
   locally); nothing is created until Save.
 - Drawer → archived-filter toggle shows archived muscles, each
-  restorable from there (archived muscles don't need weekly bars shown).
+  restorable from there.
 - Empty state: "There's nothing here yet".
 
 ### Edit Muscle
@@ -436,15 +420,16 @@ hidden, since there's nothing to page between.
   one) rather than a fixed column count — each cell reading
   "`MuscleName` `this_week`/`last_week`" — e.g. "Calves 4/10" (4
   qualifying sets this calendar week so far, 10 in the completed week
-  before it). Same `this_week`/`last_week` figures, and the same
-  Normal/Early-Failure-only "qualifying" rule, as the Muscles list's
-  weekly-overload bars (`GET /muscles/weekly-volume`). Not split by
-  intensity color or day — just those two weekly totals per muscle,
-  alphabetical by muscle name. A muscle whose `this_week` is nonzero and
-  has caught up to or passed its `last_week` is rendered bold (name and
-  count both), as a lighter-weight cue than the Muscles list's colored
-  overload bars — a muscle with zero sets both weeks (`0/0`) doesn't
-  count as "caught up" and stays unbold. Each muscle cell is also a
+  before it), from `GET /muscles/weekly-volume`. "Qualifying set" =
+  intensity Normal or Early Failure only (see
+  [0001-domain-model.md](./0001-domain-model.md)'s weekly-count logic);
+  Easy/No-Activation/Pain sets don't count toward either week's number.
+  Not split by intensity color or day — just those two weekly totals per
+  muscle, alphabetical by muscle name. A muscle whose
+  `this_week` is nonzero and has caught up to or passed its `last_week`
+  is rendered bold (name and count both) — a muscle with zero sets both
+  weeks (`0/0`) doesn't count as "caught up" and stays unbold. Each
+  muscle cell is also a
   toggle: clicking one highlights its background and dims every other
   muscle's text, and filters the calendar above to only the sets
   worked for that muscle; clicking the already-selected muscle again
@@ -460,9 +445,9 @@ showing the exercise name (and, if there's a variation, a chevron you can
 tap to expand/collapse the variation name inline) followed by a
 horizontal wrap of pill buttons, one per set that day for that
 exercise+variation, each pill reading "`reps` | `weight`" and colored by
-that set's intensity (same 5-color mapping as muscle-overload, but keyed
-to Intensity directly: Grey/Blue/Green/Orange/Red for
-NoActivation/Easy/Normal/EarlyFailure/Pain).
+that set's intensity directly: Grey/Blue/Green/Orange/Red for
+NoActivation/Easy/Normal/EarlyFailure/Pain (the same mapping used by the
+training calendar and per-day muscle counts below).
 
 **Web-only addition — per-day muscle counts:** above the exercise rows,
 each date card also lists every muscle worked that day with its non-grey
