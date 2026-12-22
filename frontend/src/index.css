@@ -419,6 +419,17 @@ select {
   justify-content: space-between;
   gap: 0.5rem;
   font-size: 0.9rem;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: inherit;
+  font-family: inherit;
+  padding: 0.15rem 0.3rem;
+  text-align: left;
+}
+
+button.muscle-count-item {
+  cursor: pointer;
 }
 
 .muscle-count-name {
@@ -434,6 +445,14 @@ select {
 
 .muscle-count-caught-up {
   font-weight: 600;
+}
+
+.muscle-count-selected {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.muscle-count-dimmed {
+  opacity: 0.45;
 }
 
 .muscle-week-summary {

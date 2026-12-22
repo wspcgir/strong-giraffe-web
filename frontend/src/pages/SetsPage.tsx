@@ -35,6 +35,7 @@ export function SetsPage() {
   const [view, setView] = useState<'main' | 'selectDefaultLocation'>('main')
   const [tab, setTab] = useState<'history' | 'overview'>('history')
   const [openVariations, setOpenVariations] = useState<Set<string>>(new Set())
+  const [selectedMuscleId, setSelectedMuscleId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<{ text: string; isError: boolean } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -124,6 +125,13 @@ export function SetsPage() {
   const days = groupSetsByDayThenExercise(sets)
   const exerciseMuscleId = new Map(exercises.map((e) => [e.id, e.muscle_id]))
   const muscleNames = new Map(muscles.map((m) => [m.id, m.name]))
+  const calendarSets = selectedMuscleId
+    ? sets.filter((s) => exerciseMuscleId.get(s.exercise_id) === selectedMuscleId)
+    : sets
+
+  function toggleSelectedMuscle(muscleId: string) {
+    setSelectedMuscleId((current) => (current === muscleId ? null : muscleId))
+  }
 
   function toggleVariation(key: string) {
     setOpenVariations((open) => {
@@ -294,8 +302,12 @@ export function SetsPage() {
             )}
           </div>
           <div className={`sets-pager-page sets-pager-overview${tab === 'overview' ? ' sets-pager-active' : ''}`}>
-            <TrainingCalendar sets={sets} />
-            <MuscleWeekSummary volumes={muscleVolumes} />
+            <TrainingCalendar sets={calendarSets} />
+            <MuscleWeekSummary
+              volumes={muscleVolumes}
+              selectedMuscleId={selectedMuscleId}
+              onToggleMuscle={toggleSelectedMuscle}
+            />
           </div>
         </div>
       )}

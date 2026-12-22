@@ -444,7 +444,11 @@ hidden, since there's nothing to page between.
   has caught up to or passed its `last_week` is rendered bold (name and
   count both), as a lighter-weight cue than the Muscles list's colored
   overload bars — a muscle with zero sets both weeks (`0/0`) doesn't
-  count as "caught up" and stays unbold.
+  count as "caught up" and stays unbold. Each muscle cell is also a
+  toggle: clicking one highlights its background and dims every other
+  muscle's text, and filters the calendar above to only the sets
+  worked for that muscle; clicking the already-selected muscle again
+  clears the filter and restores the calendar to all sets.
 - **History tab:** the day-grouped set history described under
   "Displayed" below — unchanged from before this screen became a pager,
   just on its own tab instead of always showing beneath the calendar.
